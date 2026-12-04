@@ -175,15 +175,15 @@ SynaptiX IDE tính toán **Mã băm Ngữ nghĩa** thuần túy dựa trên tậ
 2. Nhấn `F7` để đảm bảo huy hiệu biên dịch trên [Sơ đồ Logic](/vi/workspaces/logic-graph-tab) đạt trạng thái xanh lá (`Valid`), sau đó nhấn `Ctrl+6` mở **Atomic Deploy Workspace**.
 3. Rà soát **Thẻ Kê khai Triển khai (Deployment Manifest)** ở cột trái nhằm xác nhận đúng số lượng luật ECA đang bật, số bộ Timer/Counter, kênh đọc RS-485 và chủ đề MQTT.
 4. Nhấn nút **Atomic Deploy** (hoặc bấm tổ hợp phím `Ctrl+F5` từ bất kỳ tab nào).
-5. Quan sát Thanh Tiến trình Nguyên tử 5 Bước lần lượt hoàn tất qua các chặng: Tiền kiểm tra, Truyền Vùng đệm Pha 1, Đối chiếu Checksum, Chuyển mạch Flash Pha 2 và Bắt tay Phiên bản.
+5. Quan sát Thanh Tiến trình Nguyên tử 5 Bước lần lượt hoàn tất qua các chặng: Tiền kiểm tra (bao gồm thẩm định hợp đồng dây truyền `DtuEndpointValidator` cho `[DTU HTTP]` và `[DTU TCP]`), Truyền Vùng đệm Pha 1, Đối chiếu Checksum, Chuyển mạch Flash Pha 2 và Bắt tay Phiên bản.
 6. Kiểm tra dòng xác nhận `[SUCCESS]` cuối cùng trong **Nhật ký Console**, ghi nhận mã phiên bản cấu hình mới và tổng thời gian thực thi tính bằng mili-giây.
 
 ### Quy trình 3.2: Đọc Ngược & Khôi phục Dự án từ Thiết bị Hiện trường (`F6`)
 
 1. Kết nối máy tính kỹ thuật với SynaptiX Edge Controller qua cổng USB CDC hoặc mạng Modbus TCP (`F4`).
 2. Nhấn phím `F6` (**Upload from Device**). Nếu dự án `.synx` đang mở có thay đổi chưa lưu, IDE sẽ hiển thị hộp thoại hỏi xác nhận lưu trước khi ghi đè không gian làm việc.
-3. SynaptiX IDE tải ngược toàn bộ luật ECA, khối chức năng, thông số cổng RS-485, cấu hình MQTT và kiểu dữ liệu biến, sau đó tự động dựng lại đầy đủ cả [Bảng Luật — Rule Table](/vi/workspaces/rule-table-tab) (`Ctrl+4`) lẫn sơ đồ khối trực quan trên [Sơ đồ Logic — Logic Graph](/vi/workspaces/logic-graph-tab) (`Ctrl+2`).
-4. Nhấn ngay `Ctrl+S` để lưu trữ bản sao lưu dự phòng `.synx` kèm ngày giờ bảo trì.
+3. SynaptiX IDE tải ngược toàn bộ luật ECA, các khối chức năng có trạng thái (`TON`, `TOF`, `TP`, `CYCLE` Timer và `CTU`/`CTD` Counter), thông số & vai trò `Master`/`Slave` cổng RS-485, cấu hình MQTT Broker/Pub/Sub (bảo toàn thông tin máy chủ Host ngay cả khi dịch vụ đang tắt), các khối truyền tin DTU `HTTP_CLIENT` / `TCP_CLIENT` (từ `DtuConfig`), và **Bảng kiểu dữ liệu Tag** (`0x0080..0x00BF` cho `INT32` / `FLOAT32`), sau đó tự động dựng lại đầy đủ cả [Bảng Luật — Rule Table](/vi/workspaces/rule-table-tab) (`Ctrl+4`) lẫn sơ đồ khối trực quan trên [Sơ đồ Logic — Logic Graph](/vi/workspaces/logic-graph-tab) (`Ctrl+2`).
+4. Nhấn ngay `Ctrl+S` để lưu trữ bản sao lưu dự phòng `.synx` kèm ngày giờ bảo trì (mọi liên kết `TargetTagName` và `TargetTagIndex` của các chân `MQTT_PUB` / `MQTT_SUB` đều được bảo toàn đồng bộ đa thiết bị).
 
 ### Quy trình 3.3: Đóng gói & Nạp Tệp Ảnh Nhị phân (`.bin`) Sản xuất Hàng loạt
 
@@ -195,7 +195,7 @@ SynaptiX IDE tính toán **Mã băm Ngữ nghĩa** thuần túy dựa trên tậ
 ## 4. Thực hành Kỹ thuật Tốt nhất & Xử lý Tình huống Biên
 
 ::: warning XỬ LÝ CHÊNH LỆCH NĂNG LỰC PHẦN CỨNG KHI TRIỂN KHAI
-Nếu một dự án được thiết kế trên cấu hình **IIoT Edge Controller** đầy đủ (có chứa khối `MQTT_PUB` hoặc cấu hình `Wi-Fi`) nhưng khi ra hiện trường lại cắm nhầm vào biến thể **RS-485 Remote I/O** không có phần cứng mạng, **Bộ Tiền Kiểm tra (Pre-Flight Verifier)** sẽ phát hiện ngay sự khác biệt năng lực—cảnh báo hoặc cô lập phân hệ mạng không tương thích trong khi vẫn bảo vệ an toàn các luật điều khiển I/O cốt lõi. Hãy luôn đối chiếu đúng hồ sơ thiết bị tại [Không gian Thiết bị — Device](/vi/workspaces/device-tab) (`Ctrl+1`) trước khi ký nghiệm thu.
+Nếu một dự án được thiết kế trên cấu hình **IIoT Edge Controller** đầy đủ (có chứa khối `MQTT_PUB` hoặc cấu hình `Wi-Fi`) nhưng khi ra hiện trường lại cắm nhầm vào biến thể **RS-485 Remote I/O** không có phần cứng mạng, **Bộ Tiền Kiểm tra (Pre-Flight Verifier)** sẽ phát hiện ngay sự khác biệt năng lực—cảnh báo hoặc cô lập phân hệ mạng không tương thích trong khi vẫn bảo vệ an toàn các luật điều khiển I/O cốt lõi. Hãy luôn đối chiếu đúng hồ sơ thiết bị tại [Không gian Hệ thống — System](/vi/workspaces/system-tab) (`Ctrl+1`) trước khi ký nghiệm thu.
 :::
 
 - **Khôi phục Nhanh Sau Sự cố Mất điện Giữa Chừng:** Nếu nguồn điện nhà xưởng bị cúp đúng lúc đang chạy **Bước 2 (Truyền Vùng đệm Pha 1)** hoặc **Bước 3 (Kiểm tra Checksum)**, bạn chỉ cần cấp điện trở lại, chờ SynaptiX IDE tự động chuyển từ `Reconnecting` sang `Connected` rồi nhấn lại `Ctrl+F5`. Thiết bị luôn khởi động an toàn trên bản cấu hình hợp lệ liền trước mà không bao giờ bị treo lỗi bộ nhớ.
@@ -206,7 +206,7 @@ Nếu một dự án được thiết kế trên cấu hình **IIoT Edge Control
 ## Tài liệu Liên quan
 
 - [Chu trình Thực thi Tất định](/vi/concepts/execution-pipeline)
-- [1. Thiết bị — Device (`Ctrl+1`)](/vi/workspaces/device-tab)
+- [1. Hệ thống — System (`Ctrl+1`)](/vi/workspaces/system-tab)
 - [4. Bảng Luật — Rule Table (`Ctrl+4`)](/vi/workspaces/rule-table-tab)
 - [7. Giám sát — Live Watch (`Ctrl+7`)](/vi/workspaces/live-watch-tab)
 - [Bảng Mã lỗi & Chẩn đoán Sự cố](/vi/appendices/error-codes-and-troubleshooting)

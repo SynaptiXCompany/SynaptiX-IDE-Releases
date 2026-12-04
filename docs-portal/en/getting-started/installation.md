@@ -35,10 +35,10 @@ Official SynaptiX IDE `win-x64 setup` release packages include all required depe
 
 ### 1. Step-by-Step Graphical Setup Wizard (Recommended)
 
-The official distribution package `SynaptiX_IDE_Setup_v2.15.11.exe` is engineered with Inno Setup 6 and LZMA2 ultra solid compression, providing a complete workstation setup in under 30 seconds:
+The official distribution package `SynaptiX_IDE_Setup_v2.15.18.exe` is engineered with Inno Setup 6 and LZMA2 ultra solid compression, providing a complete workstation setup in under 30 seconds:
 
 #### Step 1: Launch Installer & Welcome Screen
-Download `SynaptiX_IDE_Setup_v2.15.11.exe` from your enterprise portal, the official [synaptix-io.com](https://synaptix-io.com/downloads) release portal, or [GitHub Releases](https://github.com/SynaptiXCompany/SynaptiX-IDE-Releases/releases/latest). Double-click the installer and accept the Windows User Account Control (UAC) prompt. The Welcome screen displays the software version:
+Download `SynaptiX_IDE_Setup_v2.15.18.exe` from your enterprise portal, the official [synaptix-io.com](https://synaptix-io.com/downloads) release portal, or [GitHub Releases](https://github.com/SynaptiXCompany/SynaptiX-IDE-Releases/releases/latest). Double-click the installer and accept the Windows User Account Control (UAC) prompt. The Welcome screen displays the software version:
 
 ![SynaptiX IDE Setup Wizard Welcome Screen](/images/synaptix_setup_step1_welcome.png)
 
@@ -85,10 +85,10 @@ For OT/IT systems engineers conducting bulk mass deployments across dozens of in
 
 ```powershell
 # Completely unattended silent setup with no popups or system restarts
-.\SynaptiX_IDE_Setup_v2.15.11.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG="synaptix_install.log"
+.\SynaptiX_IDE_Setup_v2.15.18.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG="synaptix_install.log"
 
 # Custom target installation directory
-.\SynaptiX_IDE_Setup_v2.15.11.exe /VERYSILENT /DIR="<TargetDirectory>\SynaptixIDE"
+.\SynaptiX_IDE_Setup_v2.15.18.exe /VERYSILENT /DIR="<TargetDirectory>\SynaptixIDE"
 
 # Unattended clean uninstallation
 "%ProgramFiles%\Synaptix Automation\SynaptiX IDE\unins000.exe" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
@@ -149,6 +149,9 @@ SynaptiX IDE includes a non-intrusive **Software Update Manager** designed speci
 4. **One-Click Download & Upgrade (or Browser Fallback):**
    - Click **Update Now** to stream the installer with a real-time percentage progress bar, or click **Later** to defer until your current commissioning session is saved and disconnected.
    - Behind strict corporate proxies or GitHub API rate limits, the updater automatically falls back to web redirect resolution and provides an **Open in Browser** fallback button if direct download is restricted by IT policy.
+5. **Pre-Swap Binary Verification & Automatic UAC Elevation (`v2.15.17+`):**
+   - Before replacing the application executable, the updater verifies that the downloaded package is a valid Windows PE binary (`MZ` header and minimum file size check) and strips Windows `:Zone.Identifier` download markers.
+   - If SynaptiX IDE is installed in a protected system directory (such as `Program Files`), the updater automatically probes write permissions and requests a standard Windows UAC elevation prompt (`runas`) to swap the binary cleanly without manual reinstallation.
 
 ::: danger Save Project & Disconnect Before Applying Updates
 Before clicking **Update Now** to launch the new installer, always save your active project (`Ctrl+S`) and disconnect any active live hardware session (`F4`) so no uncommitted edits are interrupted when the application restarts.

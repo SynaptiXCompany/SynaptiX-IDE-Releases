@@ -145,7 +145,7 @@ Every node on the Logic Graph Canvas enforces strict visual and electrical separ
 
 Starting in version v2.15.11, the Logic Graph Canvas natively supports **Multi-Action Fan-Out Wiring** directly from stateful macro blocks and arithmetic calculation nodes:
 - **Parallel Fan-Out Dragging:** From a single output pin (such as output `Q` on `TON`, `TOF`, `TP`, `CYCLE` timers, output `Q` on `CTU`, `CTD` counters, or output `Out` on `SCALE` and `MATH` blocks), engineers can draw multiple parallel wires into distinct downstream `ACTION` blocks (e.g., upon timer expiration, simultaneously energize contactor `DO0 = 1`, trigger alarm siren `DO1 = 1`, and set status flag `VFLAG0 = 1`).
-- **Automated Macro Lowering:** The rule compiler assigns the first connected action as the primary timekeeper reference (`primaryQTag`), and automatically duplicates and synchronizes paired ON/OFF rules across all downstream branches without requiring intermediate multiplexer blocks.
+- **Automated Macro Lowering, Active-Low & Read-Before-Write Ordering:** The rule compiler prioritizes active actions (`Parameter ≠ 0`) as `primaryQTag`, supports Active-Low (`SetTag(0)`) branches natively, orders auxiliary/self-resetting branches safely before `primaryQTag` during `EXPIRE`/`OFF` transitions, and enforces Read-Before-Write anti-dependency ordering (`RuleDependencyGraph`) so self-resetting coils (e.g., `VFLAG0 = 0`) never race with downstream consumers in the same scan. Similarly, `CommunicationMacroLowering` lowers `MQTT_PUB.Trig` chains and `Done`/`Valid`/`Busy`/`Err` status outputs from `MQTT_PUB`, `MQTT_SUB`, `HTTP_CLIENT`, and `TCP_CLIENT` into deterministic ECA rules.
 - **Controlled Multi-Writer Group Validation:** The compiler's `WriteConflictValidator` automatically recognizes synchronized multi-action pairs stemming from the same macro instance, preventing false-positive `ErrConflictingWriters` compiler errors while continuing to safeguard against unauthorized external writes.
 
 ### 2.4. Canvas Navigation, Editing & Multi-Node Alignment Shortcuts
@@ -161,10 +161,20 @@ To keep multi-branch industrial control sheets readable during plant audits, Syn
 | Align Top / Middle / Bottom | `Alt+Up` / `Alt+M` / `Alt+Down` | Aligns the vertical `Y` coordinates of 2 or more selected blocks to their top edge, vertical midpoint, or bottom edge. |
 | Distribute Horizontally / Vertically | `Alt+Shift+H` / `Alt+Shift+V` | Spaces 3 or more selected blocks evenly along the horizontal or vertical axis. |
 | Snap to Grid / Toggle Grid | `Alt+G` | Toggles the `20 px` engineering grid (`20 px` snap stride when visible; `1 px` fine placement when hidden) and snaps selected nodes to clean grid intersections. |
-| Undo / Redo | `Ctrl+Z` / `Ctrl+Y` (`Ctrl+Shift+Z`) | Traverses the deterministic graph command history across node placements, deletions, wire edits, and moves. |
-| Cut / Copy / Paste / Duplicate | `Ctrl+X` / `Ctrl+C` / `Ctrl+V` / `Ctrl+D` | Clones selected sub-networks with preserved internal wiring and offset coordinates. |
-| Select All / Delete Selection | `Ctrl+A` / `Del` | Selects every node on the active sheet or cleanly removes selected nodes and their incident wires. |
+| Undo / Redo | `Ctrl+Z` / `Ctrl+Y` (`Ctrl+Shift+Z`) | Traverses the deterministic graph command history across node placements, deletions, wire edits, groups, flows, and moves. |
+| Cut / Copy / Paste / Duplicate | `Ctrl+X` / `Ctrl+C` / `Ctrl+V` / `Ctrl+D` | Clones selected sub-networks (including Comments) with preserved internal wiring and offset coordinates. |
+| Group Selected / Ungroup | `Ctrl+G` (or `C` with selection) | Wraps selected nodes on the active Flow Tab into a collapsible, resizable **Group Frame** and opens inline title editing. |
+| Select All / Delete Selection | `Ctrl+A` / `Del` | Selects every node on the active sheet or cleanly removes selected nodes (removing a Group preserves its member nodes). |
 | Compile / Save & Compile | `F7` / `Ctrl+S` | Lowers the visual graph into deterministic ECA rules (`0..99`), runs static validation, and updates the [Rule Table](/workspaces/rule-table-tab). |
+
+### 2.5. Organizing Large Schematics: Multi-Flow Tabs, Collapsible Groups & Comments
+
+To keep complex industrial plants clean and self-documenting without consuming a single byte of microcontroller rule memory (**0 byte MCU overhead**), SynaptiX IDE provides four Studio-only schematic organization primitives:
+
+- **Multi-Flow Tabs (`Flows`):** Split large plant logic into logical sheets (such as `Main Flow`, `Safety Interlocks`, `IIoT Telemetry`). Switching tabs filters canvas visibility while `F7` compiles all flows together into one unified, deterministic firmware rule table.
+- **Collapsible Group Frames (`Ctrl+G` / `C`):** Enclose related networks inside a labeled Group Frame. Dragging the frame moves its member nodes together; resizing from any edge or corner adjusts bounds without shifting members; toggling collapse (`−` / `+`) hides internal complexity down to a compact header bar.
+- **Sticky Comment Notes (`Comment`):** Place free-form, resizable engineering notes directly beside circuits (double-click to edit inline, `Ctrl+Enter` to commit, `Esc` to cancel). Comments and Groups are completely ignored by `RuleCompiler`.
+- **Custom Network Titles:** Double-click any network head badge (`#1`, `#2`) to attach a meaningful circuit title (e.g., `#1 · Door Safety`) directly alongside the sequential network number.
 
 ---
 
@@ -197,8 +207,9 @@ Moving blocks, aligning branches (`Alt+M`, `Alt+Shift+H`), or toggling grid snap
 :::
 
 - **Bad-Data Defense on Inspector Inputs:** Every numeric threshold, timer preset (`PT`), and counter preset (`PV`) in the Right Inspector enforces physical IEC 61131-3 memory contracts. Entering `"25.5"` or `"abc"` into an `INT32` field automatically reverts to the last committed integer value on `LostFocus` or `Enter`, guaranteeing visual truth between the schematic and SynaptiX Runtime memory.
+- **Type-Safe Pin Contracts & Context-Aware Tag Filtering (`v2.15.18+`):** Every target pin enforces a unified `InputPinTypeContract` (`BoolOnly`, `RegisterOnly`, or `Any`). When an `INPUT` block is wired to a boolean pin (such as `TON.IN`, `GUARD`, `ACTION`, or `MB_WRITE.Trig`), its tag selector automatically filters to discrete `BOOL` tags, while register pins (such as `MB_WRITE.Channel`/`Data`, `SCALE`, or numeric `COMPARATOR`) filter to numeric `INT32`/`REAL` tags—blocking incompatible wires at connection time and keeping two-way Modbus/MQTT dialog bindings synchronized with canvas wires.
 - **Macro Block Rule Budget Awareness:** While a standard pipeline (`INPUT → TRIGGER → COMPARATOR → GUARD → ACTION`) compiles into **1 ECA rule**, stateful IEC function blocks automatically expand into coordinated multi-rule state machines during `F7` compilation (`TON`, `TOF`, and `TP` expand into **2 rules** each; `CTU` and `CTD` expand into **4 rules** each). Monitor total utilization against the 100-rule hardware budget in the [Rule Table](/workspaces/rule-table-tab).
-- **Unlocking All Blocks in Offline Sandbox Mode:** When disconnected from physical hardware and using the full **Edge Controller** preset (or Sandbox Design Mode), all 20 function blocks across RS-485 and IIoT categories are unlocked for rapid prototyping. Before field deployment, switch to your exact target hardware preset in the [Device Workspace](/workspaces/device-tab) and press `F7` to verify full hardware compatibility.
+- **Unlocking All Blocks in Offline Sandbox Mode:** When disconnected from physical hardware and using the full **Edge Controller** preset (or Sandbox Design Mode), all 20 function blocks across RS-485 and IIoT categories are unlocked for rapid prototyping. Before field deployment, switch to your exact target hardware preset in the [System Workspace](/workspaces/system-tab) and press `F7` to verify full hardware compatibility.
 
 ---
 

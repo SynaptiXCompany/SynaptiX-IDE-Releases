@@ -23,7 +23,7 @@ The main SynaptiX IDE window is partitioned into six deterministic, non-overlapp
     <span style="color: #60a5fa;">[Unified Connection: USB CDC / Modbus TCP • F4]</span>
   </div>
   <div class="synx-ide-navtabs">
-    <span class="synx-ide-tab">Ctrl+1 Device</span>
+    <span class="synx-ide-tab">Ctrl+1 System</span>
     <span class="synx-ide-tab is-active">Ctrl+2 Logic Graph</span>
     <span class="synx-ide-tab">Ctrl+3 Tag Catalog</span>
     <span class="synx-ide-tab">Ctrl+4 Rule Table</span>
@@ -86,7 +86,7 @@ Docked on the left side of the navigation strip, seven segmented workspace tabs 
 
 | Shortcut | Workspace Tab | Core Engineering Responsibility | Detailed Reference |
 | :---: | :--- | :--- | :--- |
-| `Ctrl+1` | 1. Device | Inspect hardware identity, firmware version, resource profile, RS-485 bus parameters, MQTT/Wi-Fi status, and RTC clock sync. | [Device Workspace](/workspaces/device-tab) |
+| `Ctrl+1` | 1. System | Inspect hardware identity, firmware version, resource profile, RS-485 bus parameters, MQTT/Wi-Fi status, and RTC clock sync. | [System Workspace](/workspaces/system-tab) |
 | `Ctrl+2` | 2. Logic Graph | Author visual control & IIoT logic on the infinite node canvas (or configure DTU polling/uplinks on DTU targets). | [Logic Graph Canvas](/workspaces/logic-graph-tab) |
 | `Ctrl+3` | 3. Tag Catalog | Manage all up to 128 physical/virtual tags, symbolic aliases, `BOOL`/`INT32`/`REAL` types, and CSV import/export. | [Tag Catalog](/workspaces/tag-catalog-tab) |
 | `Ctrl+4` | 4. Rule Table | Audit compiled 4-stage Event-Condition-Action rules in compact tabular form and jump back to source graphs. | [Rule Table](/workspaces/rule-table-tab) |

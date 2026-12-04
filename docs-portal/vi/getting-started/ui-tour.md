@@ -23,7 +23,7 @@ Cửa sổ chính của SynaptiX IDE được quy hoạch thành 6 phân vùng c
     <span style="color: #60a5fa;">[Cụm Kết nối: USB CDC / Modbus TCP • F4]</span>
   </div>
   <div class="synx-ide-navtabs">
-    <span class="synx-ide-tab">Ctrl+1 Device</span>
+    <span class="synx-ide-tab">Ctrl+1 Hệ thống</span>
     <span class="synx-ide-tab is-active">Ctrl+2 Logic Graph</span>
     <span class="synx-ide-tab">Ctrl+3 Tag Catalog</span>
     <span class="synx-ide-tab">Ctrl+4 Rule Table</span>
@@ -86,7 +86,7 @@ Nằm bên trái thanh điều hướng, 7 thẻ (Tab) không gian làm việc �
 
 | Phím tắt | Không gian Làm việc | Nhiệm vụ Kỹ thuật Trọng tâm | Tài liệu Chi tiết |
 | :---: | :--- | :--- | :--- |
-| `Ctrl+1` | 1. Thiết bị (Device) | Kiểm tra định danh phần cứng, phiên bản FW/HW, phân bổ tài nguyên, cấu hình RS-485, MQTT/Wi-Fi và đồng bộ RTC. | [Tab Thiết bị — Device](/vi/workspaces/device-tab) |
+| `Ctrl+1` | 1. Hệ thống (System) | Cấu hình tham số hệ thống, ngoại vi RS-485, Wi-Fi, MQTT, HTTP, TCP, Zigbee, kết nối thiết bị và đồng bộ RTC. | [Tab Hệ thống — System](/vi/workspaces/system-tab) |
 | `Ctrl+2` | 2. Sơ đồ Logic (Logic Graph) | Thiết kế trực quan các khối điều khiển & IIoT trên mặt vẽ vô tận (hoặc cấu hình kênh DTU khi chọn thiết bị DTU). | [Tab Sơ đồ Logic](/vi/workspaces/logic-graph-tab) |
 | `Ctrl+3` | 3. Danh mục Biến (Tag Catalog) | Quản lý tối đa 128 Tag vật lý/ảo, đặt tên gợi nhớ Alias, chọn kiểu `BOOL`/`INT32`/`REAL` và nhập/xuất CSV. | [Tab Danh mục Biến](/vi/workspaces/tag-catalog-tab) |
 | `Ctrl+4` | 4. Bảng Luật (Rule Table) | Kiểm toán danh sách luật 4 giai đoạn sau biên dịch dưới dạng bảng cô đọng và truy ngược về sơ đồ gốc. | [Tab Bảng Luật](/vi/workspaces/rule-table-tab) |

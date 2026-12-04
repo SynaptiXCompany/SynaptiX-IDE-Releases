@@ -30,10 +30,10 @@ This manual is organized sequentially into **six progressive chapters** in the l
     <h3>Installation &amp; Quickstart</h3>
     <p>Install SynaptiX IDE on Windows 10/11, configure USB CDC &amp; TCP transports, tour the user interface, and commission your first project in 10 minutes.</p>
   </a>
-  <a class="wiki-card" href="./workspaces/device-tab">
+  <a class="wiki-card" href="./workspaces/system-tab">
     <span class="wiki-card-step">CHAPTER 03</span>
     <h3>IDE Workspaces (7 Tabs)</h3>
-    <p>In-depth operational reference for every main tab (Ctrl+1 to Ctrl+7): Device, Logic Graph, Tag Catalog, Rule Table, Blueprints, Deploy, and Live Watch.</p>
+    <p>In-depth operational reference for every main tab (Ctrl+1 to Ctrl+7): System, Logic Graph, Tag Catalog, Rule Table, Blueprints, Deploy, and Live Watch.</p>
   </a>
   <a class="wiki-card" href="./blocks/overview">
     <span class="wiki-card-step">CHAPTER 04</span>

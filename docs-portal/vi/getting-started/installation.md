@@ -35,10 +35,10 @@ Gói cài đặt chính thức `win-x64 setup` của SynaptiX IDE đã đóng g�
 
 ### 1. Cài đặt Đồ họa Từng Bước qua Setup Wizard (Khuyến nghị)
 
-Bộ cài đặt chính thức `SynaptiX_IDE_Setup_v2.15.11.exe` được phát triển trên nền tảng Inno Setup 6 với thuật toán nén siêu đặc LZMA2, giúp kỹ sư hoàn tất cài đặt toàn diện trong chưa đầy 30 giây:
+Bộ cài đặt chính thức `SynaptiX_IDE_Setup_v2.15.18.exe` được phát triển trên nền tảng Inno Setup 6 với thuật toán nén siêu đặc LZMA2, giúp kỹ sư hoàn tất cài đặt toàn diện trong chưa đầy 30 giây:
 
 #### Bước 1: Khởi động Trình Cài đặt & Màn hình Chào mừng
-Tải tệp `SynaptiX_IDE_Setup_v2.15.11.exe` từ cổng phát hành [synaptix-io.com](https://synaptix-io.com/downloads) hoặc [GitHub Releases](https://github.com/SynaptiXCompany/SynaptiX-IDE-Releases/releases/latest). Nhấp đúp vào tệp tin và xác nhận quyền quản trị Windows UAC. Màn hình chào mừng sẽ hiển thị thông tin phiên bản chính thức:
+Tải tệp `SynaptiX_IDE_Setup_v2.15.18.exe` từ cổng phát hành [synaptix-io.com](https://synaptix-io.com/downloads) hoặc [GitHub Releases](https://github.com/SynaptiXCompany/SynaptiX-IDE-Releases/releases/latest). Nhấp đúp vào tệp tin và xác nhận quyền quản trị Windows UAC. Màn hình chào mừng sẽ hiển thị thông tin phiên bản chính thức:
 
 ![Màn hình Chào mừng Cài đặt SynaptiX IDE](/images/synaptix_setup_step1_welcome.png)
 
@@ -85,10 +85,10 @@ Giữ dấu chọn **Launch SynaptiX IDE now** và nhấn **Finish** để khở
 
 ```powershell
 # Cài đặt hoàn toàn tự động, ẩn toàn bộ hộp thoại và không khởi động lại máy
-.\SynaptiX_IDE_Setup_v2.15.11.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG="synaptix_install.log"
+.\SynaptiX_IDE_Setup_v2.15.18.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG="synaptix_install.log"
 
 # Chỉ định thư mục cài đặt tùy chỉnh
-.\SynaptiX_IDE_Setup_v2.15.11.exe /VERYSILENT /DIR="<TargetDirectory>\SynaptixIDE"
+.\SynaptiX_IDE_Setup_v2.15.18.exe /VERYSILENT /DIR="<TargetDirectory>\SynaptixIDE"
 
 # Gỡ bỏ cài đặt sạch sẽ tự động
 "%ProgramFiles%\Synaptix Automation\SynaptiX IDE\unins000.exe" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
@@ -149,6 +149,9 @@ SynaptiX IDE trang bị sẵn **Trình Quản lý Cập nhật Phần mềm** th
 4. **Tải xuống Một Chạm & Cơ chế Dự phòng Qua Trình duyệt:**
    - Nhấn **Cập nhật ngay (Update Now)** để tải gói cài đặt kèm thanh tiến trình phần trăm trực quan, hoặc chọn **Để sau (Later)** để tiếp tục hoàn tất ca nghiệm thu hiện tại.
    - Trong môi trường mạng doanh nghiệp giới hạn truy cập API, bộ cập nhật tự động chuyển hướng dự phòng thông minh và cung cấp sẵn nút **Mở trong trình duyệt (Open in Browser)** để tải gói cài đặt thủ công dễ dàng.
+5. **Xác thực Tệp Thực thi & Tự động Xin Quyền UAC (`v2.15.17+`):**
+   - Trước khi hoán đổi tệp chương trình, bộ cập nhật tự động kiểm tra chữ ký đầu tệp Windows PE (`MZ` header, dung lượng tối thiểu) và gỡ bỏ cờ chặn tải xuống `:Zone.Identifier`.
+   - Nếu SynaptiX IDE được cài trong thư mục hệ thống được bảo vệ (như `Program Files`), hệ thống tự động thăm dò quyền ghi và bật hộp thoại xin quyền quản trị **UAC (`runas`)** để hoàn tất nâng cấp mượt mà mà không cần cài lại thủ công.
 
 ::: danger Lưu Dự án & Ngắt Kết nối Thiết bị Trước Khi Nâng cấp
 Trước khi nhấn **Cập nhật ngay (Update Now)** để chạy bộ cài phiên bản mới, hãy luôn lưu lại dự án đang làm việc (`Ctrl+S`) và ngắt phiên kết nối trực tuyến với thiết bị (`F4`) nhằm đảm bảo an toàn tuyệt đối cho dữ liệu dự án.

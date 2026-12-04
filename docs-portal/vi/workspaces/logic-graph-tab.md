@@ -145,7 +145,7 @@ Mỗi khối hàm trên Logic Graph Canvas tách biệt nghiêm ngặt giữa lu
 
 Từ phiên bản v2.15.11, Logic Graph Canvas hỗ trợ cơ chế **Phân nhánh Đa ngõ ra (Fan-Out Wiring)** trực tiếp từ các khối hàm có trạng thái và khối tính toán:
 - **Kéo Dây Song Song Tự Do:** Từ một cổng ngõ ra duy nhất (như chân `Q` của bộ định thời `TON`, `TOF`, `TP`, `CYCLE`, chân `Q` của bộ đếm `CTU`, `CTD`, hoặc ngõ ra `Out` của khối `SCALE`, `MATH`), kỹ sư có thể kéo đồng thời nhiều đường dây nối tới các khối `ACTION` khác nhau (ví dụ: khi hết thời gian trễ `TON`, bật đồng thời cuộn hút `DO0 = 1`, còi báo `DO1 = 1` và cờ trạng thái `VFLAG0 = 1`).
-- **Cơ chế Hạ cấp Tự động (`Macro Lowering`):** Trình biên dịch quy tắc tự động phân bổ khối hành động đầu tiên làm biến chỉ huy chính (`primaryQTag`), sau đó nhân bản và đồng bộ hóa các cặp quy tắc BẬT/TẮT cho tất cả các nhánh hạ tầng liên kết mà không cần kỹ sư phải tạo khối trung gian phức tạp.
+- **Cơ chế Hạ cấp Tự động, Active-Low & Thứ tự Read-Before-Write:** Trình biên dịch ưu tiên chọn hành động tích cực (`Parameter ≠ 0`) làm biến chỉ huy chính (`primaryQTag`), hỗ trợ đầy đủ nhánh tác động mức thấp Active-Low (`SetTag(0)`), sắp xếp các nhánh phụ/tự xóa (self-reset) chạy trước `primaryQTag` ở pha `EXPIRE`/`OFF`, đồng thời áp dụng thứ tự phụ thuộc chống ghi đè **Read-Before-Write** (`RuleDependencyGraph`) giúp cuộn tự xóa (VD: `VFLAG0 = 0`) không bao giờ xung đột với các nhánh đọc `VFLAG0` trong cùng một chu kỳ quét. Tương tự, `CommunicationMacroLowering` tự động hạ cấp chuỗi nối vào `MQTT_PUB.Trig` và các ngõ ra trạng thái `Done`/`Valid`/`Busy`/`Err` của `MQTT_PUB`, `MQTT_SUB`, `HTTP_CLIENT`, `TCP_CLIENT` thành luật ECA tất định.
 - **Thẩm định Nhóm Ghi Có Kiểm soát (`Controlled Multi-Writer Group`):** Bộ kiểm tra xung đột ghi (`WriteConflictValidator`) tự động nhận diện và hợp thức hóa các quy tắc phân nhánh của cùng một macro Timer/Counter, bảo vệ người dùng khỏi báo động giả lỗi xung đột ghi (`ErrConflictingWriters`), đồng thời duy trì khả năng ngăn chặn các nguồn ghi ngoài can thiệp trái phép.
 
 ### 2.4. Bảng Phím tắt Điều hướng, Biên tập & Căn chỉnh Đa khối
@@ -161,10 +161,20 @@ Từ phiên bản v2.15.11, Logic Graph Canvas hỗ trợ cơ chế **Phân nhá
 | Căn Đỉnh / Giữa ngang / Đáy | `Alt+Up` / `Alt+M` / `Alt+Down` | Căn thẳng tọa độ dọc `Y` của từ 2 khối trở lên theo mép trên, trục tâm ngang hoặc mép dưới. |
 | Phân bố Đều Ngang / Dọc | `Alt+Shift+H` / `Alt+Shift+V` | Chia đều khoảng cách theo phương ngang hoặc phương dọc cho từ 3 khối được chọn trở lên. |
 | Bắt điểm Lưới / Bật tắt Lưới | `Alt+G` | Bật/tắt lưới kỹ thuật `20 px` (bước nhảy `20 px` khi bật lưới; đặt tự do `1 px` khi ẩn lưới) và kéo toàn bộ khối về đúng giao điểm lưới. |
-| Hoàn tác / Làm lại (Undo / Redo) | `Ctrl+Z` / `Ctrl+Y` (`Ctrl+Shift+Z`) | Quay lui hoặc tiến tới qua lịch sử thao tác đặt khối, xóa khối, nối dây và dịch chuyển tọa độ. |
-| Cắt / Sao chép / Dán / Nhân bản | `Ctrl+X` / `Ctrl+C` / `Ctrl+V` / `Ctrl+D` | Nhân bản nhanh cụm nhánh mạch cùng toàn bộ dây nối nội bộ với độ lệch tọa độ trực quan. |
-| Chọn Tất cả / Xóa Phần tử | `Ctrl+A` / `Del` | Chọn toàn bộ khối trên bản vẽ hoặc xóa sạch các khối đang chọn cùng dây nối liên đới. |
+| Hoàn tác / Làm lại (Undo / Redo) | `Ctrl+Z` / `Ctrl+Y` (`Ctrl+Shift+Z`) | Quay lui hoặc tiến tới qua lịch sử thao tác đặt khối, xóa khối, nối dây, nhóm Group, Flow và dịch chuyển tọa độ. |
+| Cắt / Sao chép / Dán / Nhân bản | `Ctrl+X` / `Ctrl+C` / `Ctrl+V` / `Ctrl+D` | Nhân bản nhanh cụm nhánh mạch (gồm cả khối Comment) cùng toàn bộ dây nối nội bộ với độ lệch tọa độ trực quan. |
+| Gom Nhóm Khối (Group Frame) | `Ctrl+G` (hoặc `C` khi đang chọn khối) | Bọc các khối đang chọn trên Flow Tab hiện tại thành một **Group Frame** có thể thu gọn/giãn biên và sửa tiêu đề tại chỗ. |
+| Chọn Tất cả / Xóa Phần tử | `Ctrl+A` / `Del` | Chọn toàn bộ khối trên bản vẽ hoặc xóa khối đang chọn (xóa Group Frame vẫn giữ nguyên toàn bộ các khối thành viên bên trong). |
 | Biên dịch / Lưu & Biên dịch | `F7` / `Ctrl+S` | Hạ cấp sơ đồ trực quan thành tập luật ECA tất định (`0..99`), kiểm tra hợp lệ tĩnh và cập nhật [Bảng Luật — Rule Table](/vi/workspaces/rule-table-tab). |
+
+### 2.5. Tổ Chức Bản Vẽ Quy Mô Lớn: Multi-Flow Tabs, Group Thu Gọn & Ghi Chú Comment
+
+Để giúp các dây chuyền công nghiệp lớn luôn mạch lạc và tự tài liệu hóa mà **không tiêu tốn bất kỳ byte bộ nhớ vi điều khiển nào (0 byte MCU overhead)**, SynaptiX IDE cung cấp 4 công cụ tổ chức bản vẽ thuần Studio:
+
+- **Nhiều Tab Luồng Logic (`Multi-Flow Tabs`):** Tách logic nhà máy thành các trang riêng (như `Main Flow`, `Khóa Liên Động`, `IIoT Telemetry`). Khi chuyển tab chỉ lọc phần hiển thị trên Canvas; khi nhấn `F7`, toàn bộ các Flow đều được biên dịch hợp nhất thành một chương trình duy nhất.
+- **Khung Gom Nhóm Thu Gọn (`Collapsible Group Frames — Ctrl+G / C`):** Bọc cụm mạch liên quan vào khung nhóm có tiêu đề. Kéo khung sẽ dịch chuyển cả cụm khối thành viên; kéo giãn 4 cạnh/góc không làm xê dịch vị trí khối con; nhấn `−` / `+` để thu gọn khung xuống còn thanh tiêu đề.
+- **Thẻ Ghi Chú (`Sticky Comment Notes`):** Đặt ghi chú kỹ thuật tự do trên bản vẽ (nhấp đúp để sửa tại chỗ, `Ctrl+Enter` để lưu, `Esc` để hủy). Cả Comment và Group đều được `RuleCompiler` bỏ qua hoàn toàn.
+- **Tiêu Đề Network Tùy Chỉnh (`Custom Network Titles`):** Nhấp đúp vào huy hiệu số thứ tự `#1`, `#2` ở đầu nhánh mạch để đặt tên mô tả trực tiếp (ví dụ: `#1 · An toàn Cửa`).
 
 ---
 
@@ -197,8 +207,9 @@ Các thao tác kéo dịch khối, căn hàng (`Alt+M`, `Alt+Shift+H`) hoặc b�
 :::
 
 - **Cơ chế Chống Nhập Dữ liệu Sai (Bad-Data Defense) tại Inspector:** Mọi ô nhập ngưỡng số, thời gian đặt (`PT`) và giá trị đặt bộ đếm (`PV`) trong Bảng Thuộc tính đều tuân thủ hợp đồng bộ nhớ vật lý chuẩn IEC 61131-3. Nếu kỹ sư gõ nhầm số thập phân `"25.5"` hoặc ký tự `"abc"` vào tham số kiểu nguyên `INT32`, ngay khi rời ô (`LostFocus`) hoặc nhấn `Enter`, ô nhập sẽ tự động khôi phục về giá trị nguyên hợp lệ gần nhất—đảm bảo sự trung thực tuyệt đối giữa giao diện IDE và bộ nhớ SynaptiX Runtime.
+- **Hợp đồng Kiểu Chân & Lọc Tag theo Ngữ cảnh Đấu dây (`v2.15.18+`):** Mọi chân nhận tín hiệu đều áp dụng chung hợp đồng `InputPinTypeContract` (`BoolOnly`, `RegisterOnly` hoặc `Any`). Khi khối `INPUT` nối vào chân logic rời rạc (như `TON.IN`, `GUARD`, `ACTION` hoặc `MB_WRITE.Trig`), danh sách chọn Tag tự động lọc chỉ hiển thị biến `BOOL`; ngược lại khi nối vào chân thanh ghi số (như `MB_WRITE.Channel`/`Data`, `SCALE`, `COMPARATOR` số), danh sách lọc theo `INT32`/`REAL`—ngăn chặn đấu nhầm kiểu ngay tại thời điểm kéo dây và đồng bộ hai chiều với cấu hình chân trên hộp thoại Modbus/MQTT.
 - **Quản lý Ngân sách Luật khi Dùng Khối Hàm Trạng thái (Macro Blocks):** Một chuỗi điều khiển tiêu chuẩn (`INPUT → TRIGGER → COMPARATOR → GUARD → ACTION`) biên dịch thành **1 luật ECA**, trong khi các khối hàm chuẩn IEC có bộ nhớ trạng thái sẽ tự động hạ cấp thành tổ hợp nhiều luật phối hợp khi nhấn `F7` (`TON`, `TOF`, `TP` sinh **2 luật**/khối; `CTU`, `CTD` sinh **4 luật**/khối). Hãy theo dõi thanh phần trăm dung lượng trên tổng ngân sách 100 luật tại [Bảng Luật — Rule Table](/vi/workspaces/rule-table-tab).
-- **Mở khóa Toàn bộ Khối hàm trong Chế độ Thiết kế Thử nghiệm (Sandbox):** Khi làm việc ngoại tuyến với hồ sơ **Edge Controller** đầy đủ (hoặc chế độ Sandbox), toàn bộ 20 khối hàm bao gồm cả nhóm RS-485 và IIoT Cloud đều được mở khóa để kỹ sư phác thảo giải pháp nhanh. Trước khi mang ra hiện trường, hãy chọn đúng biến thể phần cứng thực tế tại [Không gian Thiết bị — Device](/vi/workspaces/device-tab) và nhấn `F7` để trình biên dịch kiểm chứng tính tương thích phần cứng.
+- **Mở khóa Toàn bộ Khối hàm trong Chế độ Thiết kế Thử nghiệm (Sandbox):** Khi làm việc ngoại tuyến với hồ sơ **Edge Controller** đầy đủ (hoặc chế độ Sandbox), toàn bộ 20 khối hàm bao gồm cả nhóm RS-485 và IIoT Cloud đều được mở khóa để kỹ sư phác thảo giải pháp nhanh. Trước khi mang ra hiện trường, hãy chọn đúng biến thể phần cứng thực tế tại [Không gian Hệ thống — System](/vi/workspaces/system-tab) và nhấn `F7` để trình biên dịch kiểm chứng tính tương thích phần cứng.
 
 ---
 
