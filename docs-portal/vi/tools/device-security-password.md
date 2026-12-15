@@ -45,7 +45,7 @@ Sử dụng khung bên trái (**Đặt hoặc đổi mật khẩu thiết bị**
 
 Khi bạn nhấn kết nối (`F4`) tới một bộ điều khiển đã được đặt mật khẩu bảo vệ:
 
-1. SynaptiX IDE sẽ tự động bật hộp thoại **Device Access Protection** yêu cầu nhập mật khẩu mở khóa.
+1. SynaptiX IDE sẽ tự động bật hộp thoại **Bảo mật truy cập thiết bị** yêu cầu nhập mật khẩu mở khóa.
 2. Nhập đúng mật khẩu thiết bị và xác nhận.
 3. Sau khi xác thực thành công, toàn bộ tính năng trực tuyến—bao gồm **Nạp chương trình (`Ctrl+F5`)**, **Đọc ngược từ thiết bị (`F6`)**, **Live Watch (`Ctrl+7`)** và **Live Debug (`F8`)**—sẽ hoạt động bình thường trong suốt phiên kết nối.
 4. Nếu nhấn **Hủy (Cancel)**, phiên kết nối sẽ dừng an toàn mà không làm ảnh hưởng đến thiết bị đang chạy.

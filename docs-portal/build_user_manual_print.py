@@ -1852,7 +1852,7 @@ def generate_cover_html(lang: str) -> str:
         sub = "HƯỚNG DẪN SỬ DỤNG & VẬN HÀNH KỸ THUẬT"
         lead = "Môi trường Kỹ thuật Lập trình Logic Khối hàm FBD, Giám sát Thời gian thực & Quản trị Hệ sinh thái Thiết bị SynaptiX IIoT."
         footer_brand = "SynaptiX &ndash; Industrial IoT"
-        footer_meta = "Phiên bản 2.15.19 LTS &bull; Tháng 12 / 2026"
+        footer_meta = "Phiên bản 2.15.29 LTS &bull; Tháng 12 / 2026"
     else:
         corp_tag = "SYNAPTIX TECHNOLOGY JSC"
         cat = "SYNAPTIX IIOT AUTOMATION ECOSYSTEM"
@@ -1860,7 +1860,7 @@ def generate_cover_html(lang: str) -> str:
         sub = "SYSTEM OPERATING & USER MANUAL"
         lead = "Industrial Engineering Environment for FBD Logic Programming, Real-time Telemetry & SynaptiX IIoT Device Ecosystem Management."
         footer_brand = "SynaptiX &ndash; Industrial IoT"
-        footer_meta = "Version 2.15.19 LTS &bull; December 2026"
+        footer_meta = "Version 2.15.29 LTS &bull; December 2026"
 
     return f"""
     <div class="page-sheet-cover">
@@ -1893,7 +1893,7 @@ def generate_doc_control_html(lang: str) -> str:
         
         info_rows = [
             ("Mã tài liệu / Số hiệu", "<strong>DOC-SPX-UM-001</strong> (Official Industrial User Manual)"),
-            ("Phiên bản phần mềm áp dụng", "SynaptiX IDE &amp; Runtime Engine v2.15.19 LTS (.NET 8 64-bit)"),
+            ("Phiên bản phần mềm áp dụng", "SynaptiX IDE &amp; Runtime Engine v2.15.29 LTS (.NET 8 64-bit)"),
             ("Ngày phát hành", "Tháng 12 Năm 2026 (Xuất bản chính thức toàn cầu)"),
             ("Đơn vị sở hữu & Phát hành", "<strong>CÔNG TY CỔ PHẦN CÔNG NGHỆ SYNAPTIX</strong> (SYNAPTIX TECHNOLOGY JSC)"),
             ("Mã số thuế / Đăng ký KD", "0111000485 &bull; Sở Kế hoạch &amp; Đầu tư TP. Hà Nội cấp"),
@@ -1907,7 +1907,17 @@ def generate_doc_control_html(lang: str) -> str:
             ("v1.0.0", "15/03/2025", "Phát hành bản đầu tiên: Lập trình FBD cơ bản, kết nối cáp USB CDC, nạp cấu hình.", "Hết hiệu lực"),
             ("v2.0.0", "20/08/2025", "Bổ sung Modbus RTU/TCP Master/Slave, phân hệ Live Watch đồ thị 20 FPS, bộ mô phỏng F5.", "Lưu trữ"),
             ("v2.15.0", "15/11/2026", "Bổ sung cụm khối MATH (ALU), bộ cài đặt Inno Setup, bảo mật MQTT TLS X.509, tối ưu nạp an toàn.", "Đã thay thế"),
-            ("v2.15.19", "08/12/2026", "Native C++20 SHA-256/HMAC, SecurityGateway, PlcSecurityConfigDialog, Provisioning Factory Suite, Group Operations &amp; Live Watch Concurrency.", "<strong>Hiện hành (LTS)</strong>"),
+            ("v2.15.19", "08/12/2026", "Native C++20 SHA-256/HMAC, SecurityGateway, PlcSecurityConfigDialog, Provisioning Factory Suite, Group Operations &amp; Live Watch Concurrency.", "Đã thay thế"),
+            ("v2.15.20", "09/12/2026", "Siết chặt bảo mật Device Password, DPAPI, TimerNoQSelector, chuẩn hóa SmartInputParser/NumericInputHelper &amp; hoàn thiện giao diện IDE.", "Đã thay thế"),
+            ("v2.15.21", "09/12/2026", "Mở rộng DTU Routing +9..+12, Unified 16-Slot Outbound (MQTT_PUB + HTTP_CLIENT), Rule-Commit-Before-DTU, Wi-Fi HTTP/TCP Loopback &amp; NumericTextCommitHelper.", "Đã thay thế"),
+            ("v2.15.22", "10/12/2026", "Đồng bộ đặc tả Sector 25 &amp; PRODUCT_STATE trong tài liệu bảo mật, hoàn thiện tái tạo F6 &amp; biên dịch HTTP/TCP/RuleTableWriter, mở rộng kiểm thử E2E/HILT.", "Đã thay thế"),
+            ("v2.15.23", "10/12/2026", "Chuẩn hóa byte chữ ký thách thức 162B (protocol_version = 0x02) đồng bộ giữa C++20 NativeSecurity, C# ManagedCrypto và STM32H5 Firmware ICD.", "Đã thay thế"),
+            ("v2.15.24", "10/12/2026", "Chuẩn hóa quy trình kiểm thử 4-Gate &amp; Golden Wire (MQTT/HTTP/Security), hỗ trợ {unit} &amp; Trim DTU/HTTP, và tái cấu trúc hệ thống tài liệu ICD.", "Đã thay thế"),
+            ("v2.15.25", "11/12/2026", "Hợp nhất Unified 16-Slot Outbound V3 (WireProfileV3, 0x2000..0x38E5), giới hạn HTTP 127 ký tự, gỡ DTU HTTP cũ &amp; tối ưu hóa quy trình CI/CD.", "Đã thay thế"),
+            ("v2.15.26", "11/12/2026", "Tự động phân mảnh đọc/ghi FC03/FC16 qua Secure Tunnel (SecureModbusRtuClient), ổn định WifiClient, DeviceConnectionFactory &amp; đồng bộ Unified Outbound V3.", "Đã thay thế"),
+            ("v2.15.27", "14/12/2026", "Phân vùng 4 Slot TCP_CLIENT độc lập (0x3900..0x3B7F, ActiveTcpCount 0x38E6), TcpClientCodec, tái tạo F6 &amp; kiểm thử adversarial V3.", "Đã thay thế"),
+            ("v2.15.28", "14/12/2026", "Chốt kiến trúc HTTP Client V3 &amp; 16 slot HTTP Headers (0x3900..0x3BFF), PayloadTemplateParser, BlockProtocolLimits, WireBlockLayout &amp; kiểm thử Deep Audit.", "Đã thay thế"),
+            ("v2.15.29", "15/12/2026", "Chuẩn hóa URL HTTP Client 87 ký tự (+20..+63), sửa xem trước Visual Field Builder, loại bỏ hằng số 127 cũ &amp; đồng bộ CI/CD.", "<strong>Hiện hành (LTS)</strong>"),
         ]
 
         std_headers = ["Bộ Tiêu chuẩn", "Tên Tiêu chuẩn & Phạm vi Áp dụng", "Cấp độ Tuân thủ"]
@@ -1930,7 +1940,7 @@ def generate_doc_control_html(lang: str) -> str:
         
         info_rows = [
             ("Document ID / Number", "<strong>DOC-SPX-UM-001</strong> (Official Industrial User Manual)"),
-            ("Software Target Release", "SynaptiX IDE &amp; Runtime Engine v2.15.19 LTS (.NET 8 64-bit)"),
+            ("Software Target Release", "SynaptiX IDE &amp; Runtime Engine v2.15.29 LTS (.NET 8 64-bit)"),
             ("Publication Date", "December 2026 (Official Global Release)"),
             ("Legal Entity &amp; Publisher", "<strong>SYNAPTIX TECHNOLOGY JOINT STOCK COMPANY</strong> (SYNAPTIX TECHNOLOGY JSC)"),
             ("Enterprise Tax Code", "0111000485 &bull; Licensed by Hanoi Department of Planning &amp; Investment"),
@@ -1944,7 +1954,17 @@ def generate_doc_control_html(lang: str) -> str:
             ("v1.0.0", "Mar 15, 2025", "Initial system release: Core FBD logic, USB CDC serial communication, baseline deploy.", "Superseded"),
             ("v2.0.0", "Aug 20, 2025", "Added Modbus RTU/TCP Master/Slave, 20 FPS Live Watch trend charts, F5 simulator.", "Archived"),
             ("v2.15.0", "Nov 15, 2026", "Added MATH ALU block suite, Inno Setup engine, MQTT TLS X.509, atomic deploy hardening.", "Superseded"),
-            ("v2.15.19", "Dec 08, 2026", "Native C++20 SHA-256/HMAC, SecurityGateway, PlcSecurityConfigDialog, Provisioning Factory Suite, Group Operations &amp; Live Watch Concurrency.", "<strong>Active LTS</strong>"),
+            ("v2.15.19", "Dec 08, 2026", "Native C++20 SHA-256/HMAC, SecurityGateway, PlcSecurityConfigDialog, Provisioning Factory Suite, Group Operations &amp; Live Watch Concurrency.", "Superseded"),
+            ("v2.15.20", "Dec 09, 2026", "Device Password hardening, DPAPI credential protection, TimerNoQSelector, SmartInputParser/NumericInputHelper QA hardening &amp; Studio UI polish.", "Superseded"),
+            ("v2.15.21", "Dec 09, 2026", "DTU Routing +9..+12 tags, Unified 16-Slot Outbound (MQTT_PUB + HTTP_CLIENT), Rule-Commit-Before-DTU ordering, Wi-Fi HTTP/TCP loopback &amp; NumericTextCommitHelper.", "Superseded"),
+            ("v2.15.22", "Dec 10, 2026", "Synced Sector 25 &amp; PRODUCT_STATE security docs, HTTP/TCP reconstruction &amp; RuleTableWriter hardening, expanded E2E/HILT &amp; security tests.", "Superseded"),
+            ("v2.15.23", "Dec 10, 2026", "Aligned 162B challenge signature byte to protocol_version = 0x02 across C++20 NativeSecurity, C# ManagedCrypto, and STM32H5 Firmware ICD.", "Superseded"),
+            ("v2.15.24", "Dec 10, 2026", "4-Gate testing standard &amp; Golden Wire suite (MQTT/HTTP/Security), {unit} placeholder &amp; DTU/HTTP trim hardening, and consolidated ICD docs structure.", "Superseded"),
+            ("v2.15.25", "Dec 11, 2026", "Unified 16-Slot Outbound V3 (WireProfileV3, 0x2000..0x38E5), HTTP 127-char register limits, legacy DTU HTTP removal &amp; CI/CD pipeline optimization.", "Superseded"),
+            ("v2.15.26", "Dec 11, 2026", "Auto-chunked Secure Tunnel Modbus FC03/FC16 reads/writes (SecureModbusRtuClient), WifiClient &amp; DeviceConnectionFactory hardening, and Outbound V3 sync.", "Superseded"),
+            ("v2.15.27", "Dec 14, 2026", "Independent 4-Slot TCP_CLIENT partition (0x3900..0x3B7F, ActiveTcpCount 0x38E6), TcpClientCodec, F6 reconstruction &amp; Outbound V3 adversarial tests.", "Superseded"),
+            ("v2.15.28", "Dec 14, 2026", "Finalized HTTP Client V3 &amp; 16 HTTP Headers window (0x3900..0x3BFF), PayloadTemplateParser, BlockProtocolLimits, WireBlockLayout &amp; Deep Audit suites.", "Superseded"),
+            ("v2.15.29", "Dec 15, 2026", "Aligned HTTP Client URL to 87 chars (+20..+63), fixed Visual Field Builder preview, removed legacy 127 constants &amp; hermetic CI/CD.", "<strong>Active LTS</strong>"),
         ]
 
         std_headers = ["Standard Code", "Title & International Regulatory Scope", "Compliance Level"]
@@ -2218,7 +2238,7 @@ def build_html(lang: str, page_map: dict = None) -> str:
         ch_html.append('</div>')
         chapters_html.append("\n".join(ch_html))
         
-    doc_title = "SynaptiX IDE V2.15.19 - Hướng dẫn Sử dụng Hệ thống" if lang == "vi" else "SynaptiX IDE V2.15.19 - System User Manual"
+    doc_title = "SynaptiX IDE V2.15.29 - Hướng dẫn Sử dụng Hệ thống" if lang == "vi" else "SynaptiX IDE V2.15.29 - System User Manual"
     
     return f"""<!DOCTYPE html>
 <html lang="{lang}">

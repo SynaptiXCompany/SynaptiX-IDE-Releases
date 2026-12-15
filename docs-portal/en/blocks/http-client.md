@@ -38,13 +38,13 @@ Click `[ Configure HTTP Client... ]` (or double-click the node) to open the **RE
 | Parameter | Property Key | Type & Domain | Default | Firmware Limit & Validation Contract |
 | :--- | :--- | :--- | :---: | :--- |
 | HTTP Method | `Method` | `"POST"` \| `"PUT"` | `"POST"` | `POST` for appending event/telemetry records; `PUT` for idempotent state updates. |
-| Endpoint URL | `Url` | `String` (`<= 64 chars` ASCII) | `"http://api.myserver.com/telemetry"` | Must start with `http://` or `https://`, contain no spaces, and not exceed `64` ASCII printable characters (`DtuEndpointValidator`). |
-| Custom Headers | `CustomHeaders` | `String` (`<= 56 chars` ASCII) | `"Content-Type: application/json"` | Optional ASCII printable HTTP header line (`<= 56 chars`), e.g., `X-Api-Key: synx-prod-98a1` (`DtuEndpointValidator`). |
-| Request Timeout | `TimeoutSec` | `UINT16` (`1..30 s`) | `5` s *(10 s max typ.)* | Maximum wait window (`1..30` seconds) before aborting an unresponsive socket and asserting `Err = 1`. |
+| Endpoint URL | `Url` | `String` (`<= 87 chars` ASCII) | `"http://api.myserver.com/telemetry"` | Must start with `http://` or `https://`, contain no spaces, and not exceed `87` chars (`BlockProtocolLimits.HttpUrlMaxChars = 87`, `+20..+63`). |
+| Custom Headers | `CustomHeaders` | `String` (`<= 95 chars` ASCII) | `"Content-Type: application/json"` | Optional HTTP header lines (`<= 95 chars`, separated by `\n`), stored in `0x3900..0x3BFF` (`HttpHeadersMaxChars = 95`). |
+| Request Timeout | `TimeoutSec` | `UINT16` (`1..60 s`) | `10` s *(60 s max)* | Maximum wait window (`1..60` seconds) before aborting an unresponsive socket and asserting `Err = 1`. |
 | Trigger Mode | `TriggerMode` | `"Event"` \| `"Cyclic"` | `"Event"` | `Event`: transmits on `Trig` rising edge (`0 → 1`) · `Cyclic` (`Periodic`): transmits automatically on timer interval. |
 | Cyclic Interval | `PeriodicIntervalSec` / `IntervalMs` | `UINT16` (`s` / `ms`) | `30` s (`5` s node) | Periodic dispatch interval when `TriggerMode = Cyclic`. |
-| Payload Mode | `PayloadMode` | `"JSON"` \| `"Custom"` \| `"Raw"` | `"JSON"` | Selects JSON Visual Field Builder, Custom Template (`<= 128 chars`), or Raw scalar value. |
-| Custom Template | `CustomTemplate` | `String` (`<= 128 chars`) | `{"device":"{device}","ts":{ts},"val":{val}}` | Active when `PayloadMode = Custom`. Supports caret insertion of `` `{device}` ``, `` `{ts}` ``, `` `{val}` ``, and `` `{tag}` ``. |
+| Payload Mode | `PayloadMode` | `"JSON"` \| `"Custom"` \| `"Raw"` | `"JSON"` | Selects JSON Visual Field Builder, Custom Template (`<= 512 bytes`), or Raw scalar value. |
+| Custom Template | `CustomTemplate` | `String` (`<= 512 bytes`) | `{"device":"{device}","ts":{ts},"val":{val}}` | Active when `PayloadMode = Custom`. Shares the `512`-byte Outbound template buffer (`+64..+319`) and supports `` `{device}` ``, `` `{ts}` ``, `` `{val}` ``, `` `{tag}` ``, and `` `{unit}` ``. |
 
 *(See [Payload Macros & Capacity Limits](/appendices/macro-tokens-and-limits) for firmware string budget optimization tips such as using concise reverse-proxy paths).*
 
@@ -63,9 +63,10 @@ The `HTTP_CLIENT` block dispatches outbound REST webhook requests in an asynchro
 
 ## 5. Validation, Error Handling & Live Diagnostics
 
-- **Strict Firmware String Length Guards (`DtuEndpointValidator`):**
-  - `Url` is capped at `<= 64 chars` ASCII (no spaces) and validated for `http://` or `https://` scheme prefix (`HasUrlError`), while `CustomHeaders` is capped at `<= 56 chars` ASCII (`HasHeadersError`). Both are enforced live in the UI and during **Deploy Preflight (`[DTU HTTP]`)**. Tip: When integrating cloud webhooks with long query tokens, route through a short local/edge gateway path (e.g., `http://10.0.10.50:8080/api/v1/ingest`) and place short API keys in `CustomHeaders`.
-  - `CustomTemplate` is capped at `<= 128 chars` and checked live with `JsonDocument.Parse` (`HasJsonError`) so missing quotes or commas are caught immediately inside the dialog.
+- **Strict Firmware String Length & Capacity Guards (Option A Unified Outbound):**
+  - Each `HTTP_CLIENT` block shares the **16-slot Outbound pool (`0x2000..0x33FF`, `BlockKind = 1`)** with `MQTT_PUB` (`MQTT_PUB + HTTP_CLIENT <= 16` total), supporting up to **8 JSON fields** in the Visual Field Builder.
+  - `Url` is capped at `<= 87 chars` ASCII (no spaces) and validated for `http://` or `https://` scheme prefix (`HasUrlError`), while `CustomHeaders` is capped at `<= 95 chars` (`0x3900..0x3BFF`, `HasHeadersError`). Both are enforced live in the UI and during **Deploy Preflight (`[DTU HTTP]`)**.
+  - `CustomTemplate` shares the `512`-byte Outbound template buffer (`+64..+319`) and is checked live with `MqttPayloadLengthCalculator` and `JsonDocument.Parse` (`HasJsonError`) so missing quotes or commas are caught immediately inside the dialog.
 - **Re-Entrancy Protection (`Busy = 1`):** Trigger edges arriving while `Busy = 1` are safely ignored so slow cloud endpoints cannot exhaust MCU socket descriptors.
 - **Live Canvas Status Pill (`F8`):** Displays `READY`, `TX...` (in flight), `HTTP 200 (#14)` (last status code and cumulative request count), or `ERR: <Reason>`.
 
