@@ -86,7 +86,7 @@ Khối `MQTT_PUB` chuyển dữ liệu cảm biến thành bản tin mạng theo
 ## 5. Kiểm tra Hợp lệ, Xử lý Lỗi & Chẩn đoán Trực tuyến
 
 - **Kiểm tra & Làm sạch Chủ đề Topic:** Nếu `Topic` để trống, chứa khoảng trắng hoặc lẫn ký tự đại diện đăng ký nhận (`+`, `#`), cờ `HasTopicError` lập tức báo đỏ. Nút **Sanitize** (`SanitizeTopicCommand`) giúp tự động chuẩn hóa đường dẫn hợp lệ chỉ sau 1 cú nhấp chuột.
-- **Khóa Trần `512` Bytes Worst-Case & Kiểm soát Token Lạ:** Ở chế độ `Custom`, bộ tính toán `MqttPayloadLengthCalculator` thẩm định chiều dài bung giá trị xấu nhất ($L_{\text{worst}} = L_{\text{static}} + \sum(\text{MaxExpanded} - \text{PlaceholderLen}) \le 512\text{ bytes}$, dự phòng `12` ký tự cho `{val}`, `5` cho `{tag}`, `10` cho `{ts}`, `32` cho `{device}`). Nếu vượt ngưỡng `512` bytes hoặc chứa token lạ, `CustomTemplateValidationError` sẽ chặn cảnh báo ngay từ khâu thiết kế.
+- **Khóa Trần `512` Bytes Worst-Case & Kiểm soát Token Lạ:** Ở chế độ `Custom`, bộ tính toán `MqttPayloadLengthCalculator` thẩm định chiều dài bung giá trị xấu nhất (`L_worst = L_static + sum(MaxExpanded - PlaceholderLen) <= 512 bytes`, dự phòng `12` ký tự cho `{val}`, `5` cho `{tag}`, `10` cho `{ts}`, `32` cho `{device}`). Nếu vượt ngưỡng `512` bytes hoặc chứa token lạ, `CustomTemplateValidationError` sẽ chặn cảnh báo ngay từ khâu thiết kế.
 - **Xem trước Payload Thời gian thực (`PreviewPayloadText`):** Hiển thị trực tiếp gói JSON hoàn chỉnh ngay trong Inspector, đồng thời cập nhật số bản tin đã phát (`PublishCount`), thời điểm phát gần nhất và nội dung gói cuối khi bật [Gỡ lỗi Trực tuyến](/vi/tools/simulator-and-live-debug) (`F8`).
 
 ---

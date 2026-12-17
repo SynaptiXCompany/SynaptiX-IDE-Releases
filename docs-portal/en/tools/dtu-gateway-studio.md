@@ -12,48 +12,52 @@ The **SynaptiX DTU (`SYNX-DTU-485`)** and **SynaptiX Gateway (`SYNX-GW-220`)** a
 
 When creating a new project with the **SynaptiX DTU** hardware preset, all fieldbus polling schedules, protocol conversion bridges, and telemetry JSON templates are configured directly within the [System Workspace (`Ctrl+1`)](/workspaces/system-tab). Hybrid edge devices with physical I/O (such as SynaptiX Controllers or networked Remote I/O units) also utilize the same System Workspace to provision their communication channels.
 
-::: tip Quick 4-Step DTU Gateway Commissioning Guide
-Follow the four guided sections in the left sidebar to quickly provision your gateway:
-1. **Section 0 (RS-485):** Define downstream serial slave registers to poll (Slave ID, registers, interval) or enable serial passthrough mode.
-2. **Section 1 (Wi-Fi):** Configure network credentials (SSID & Password) with DHCP or static IPv4 addressing.
-3. **Section 2 (Cloud Uplink):** Select your target cloud protocol: **MQTT** (AWS IoT, EMQX, HiveMQ), **HTTP REST Webhook**, or **TCP Socket**.
-4. **Section 3 (Payload / JSON):** Customize the telemetry JSON structure and publishing rate (e.g., every `5 seconds`).
+::: tip Quick DTU Gateway & Transfer Commissioning Guide
+Follow the guided subsystem sections in the left sidebar of the **System (`Ctrl+1`)** workspace to configure your gateway or pure 1-1 bridge:
+1. **RS-485 Modbus (`Section 0`):** Configure serial ports (`1200..115200 bps`), cyclic slave register polling, or serial passthrough mode.
+2. **Wi-Fi Network (`Section 1`):** Configure wireless station credentials (`SSID` & Password) with DHCP or Static IPv4 addressing.
+3. **Cloud & Socket Channels (`Sections 2..5`):** Configure **MQTT Client**, **TCP Client**, or **Zigbee Wireless** (while **HTTP Client** webhooks are authored via [`HTTP_CLIENT`](/blocks/http-client) blocks in Unified Outbound V3 `0x2000..0x33FF`).
+4. **Data Transfer 1-1 (`Section 6`):** Pair `Port A ↔ Port B` directly (`RS-485`, `TCP/UDP Client`, `TCP/UDP Server`, `MQTT`) for zero-logic Port-to-Port forwarding.
 :::
 
 ---
 
-## 1. The 4 Guided Sidebar Sections
+## 1. Guided Subsystem Navigation (`Sections 0 .. 6`)
 
-The left navigation rail of DTU Gateway Studio organizes gateway provisioning into four sequential engineering sections, each displaying a live status pill (`regs` count, active `SSID`, protocol badge, and publish interval):
+The left navigation rail organizes device communication into capability-filtered sections, each displaying a live status pill (`ports`, `Active`, `Disabled`, or `active/total` routes):
 
-### Section `0`: RS-485 Channel Poller & Serial Mode
+### Section `0`: RS-485 Modbus (`ModbusMaster` / `ModbusSlave` / `Transference`)
 Configures the physical RS-485 port (`RS-485 #1 .. #4`), framing (`1200 .. 115200 bps`, `8N1` / `8E1` / `8O1` / `8N2`), turnaround timing, and operating mode:
 - **Modbus RTU Master (`ModbusMaster`):** Define cyclic sensor channels (`Slave ID`, `FC01..FC04` / `FC05..FC16`, 1-based address, `INT16`/`UINT16`/`INT32`/`REAL`/`BOOL`, endianness `ABCD`/`CDAB`/`BADC`/`DCBA`, linear scale factor, and target tag alias).
 - **Modbus RTU Slave (`ModbusSlave`):** Exposes the [Fixed SCADA Slave Register Map](/tools/rs485-and-scada-slave) to external masters on the selected Slave ID (`1..247`).
-- **Transparent Serial Passthrough (`Transference`):** Captures arbitrary raw byte or ASCII frames (scales, barcode scanners, legacy printers) delimited by silent `FrameTimeoutDelayMs` (default `20 ms`, max packet `512..2048 bytes`) and forwards them directly to the cloud uplink.
+- **Transparent Serial Passthrough (`Transference`):** Captures arbitrary raw byte or ASCII frames (scales, barcode scanners, legacy printers) delimited by silent `FrameTimeoutDelayMs` (default `20 ms`, max packet `512..2048 bytes`) and forwards them directly over the network.
 
-### Section `1`: Wi-Fi & IPv4 Network Provisioning
+### Section `1`: Wi-Fi Network (`Wi-Fi`)
 Configures onboard 2.4 GHz wireless station connectivity (`WifiEnabled`, `WifiAutoReconnect`, `SSID`, `Password`, nearby network scan list with `dBm` RSSI indicators) alongside **DHCP** or Static IPv4 (`StaticIp`, `SubnetMask`, `Gateway`, `Primary/Secondary DNS`) and hardware MAC inspection.
 
-### Section `2`: Cloud Uplink Protocol (`MQTT` / `HTTP REST` / `TCP Socket`)
-Routes acquired serial data to one of three industrial IP uplink engines:
+### Sections `2 .. 5`: MQTT Client, HTTP Client, TCP Client & Zigbee Wireless
+Configures IP and wireless protocol channels according to hardware capabilities:
 
-| Uplink Mode | Key Configuration Parameters | Reliability & Security Features |
+| Section | Key Configuration Parameters | Reliability & Protocol Notes |
 | :--- | :--- | :--- |
-| `MQTT` (`MQTT / MQTTS`) | Broker Host, Port (`1883`/`8883`), Client ID, Username/Password, Publish Topic, Subscribe Topic, `QoS 0/1/2`, `Retain`. | Full X.509 Root CA & Mutual TLS (`mTLS`), SNI override, plus Last Will & Testament (LWT) offline detection. |
-| `TCP Socket` (`Client` / `Server`) | Socket Mode (`Client` to `RemoteHost:RemotePort`, or `Server` on `LocalPort`). | Automatic `ReconnectDelaySec`, keep-alive `HeartbeatPayload` (`PING` every `30 s`), and IEC 62443 Station Registration Packet (`None`, `OnConnect`, or `PrependToEveryPacket`). |
+| `MQTT Client` (`Section 2`) | Broker Host, Port (`1883`/`8883`), Client ID, Username/Password, Publish/Subscribe Topics, `QoS 0/1/2`, `Retain`. | Full X.509 Root CA & Mutual TLS (`mTLS`), SNI override, plus Last Will & Testament (LWT) offline detection. |
+| `HTTP Client` (`Section 3`) | Managed via [`HTTP_CLIENT`](/blocks/http-client) blocks in Logic Graph (`POST`/`PUT`, `Url <= 87 chars`, `CustomHeaders <= 95 chars` in `0x3900..0x3BFF`). | Shares the 16-slot **Unified Outbound V3** pool (`0x2000..0x33FF`) with `MQTT_PUB`. |
+| `TCP Client` (`Section 4`) | `RemoteHost:RemotePort`, `ReconnectDelaySec`, `HeartbeatPayload` (`PING`), and IEC 62443 Station Registration Packet (`None`, `OnConnect`, `PrependToEveryPacket`). | Supports persistent raw socket streaming or custom macro templates (`<= 128 chars`). |
+| `Zigbee Wireless` (`Section 5`) | PAN ID, RF Channel, Coordinator/Router role, and polling nodes (`0x1700..0x173F`). | Available on Zigbee-equipped hardware presets. |
 
-*(Note: Under **Unified Outbound V3**, **HTTP REST** webhooks are configured directly via [`HTTP_CLIENT`](/blocks/http-client) blocks in the shared 16-slot Outbound pool `0x2000..0x33FF` rather than a separate DTU HTTP tab.)*
+### Section `6`: Data Transfer (`Port-to-Port 1-1`)
 
-### Section `3`: Timing, JSON Payload Formatter & Bandwidth Estimator
-Controls polling/uplink cadence (`PollingIntervalMs`, `PublishIntervalSec`, `SendOnChange` COV optimization) and formats outbound payloads across three modes:
-1. **Standard IEC Telemetry (No-Code):** Toggle checkboxes for `Device ID`, `UTC Timestamp`, `Port Index`, `Sequence Counter`, `Hex Stream`, and `Payload Length` with live JSON preview.
-2. **Custom JSON Template:** Author platform-specific schemas (AWS IoT Shadow, ThingsBoard, Azure IoT) using DTU macro placeholders (`{{DEVICE_ID}}`, `{{TIMESTAMP}}`, `{{PORT}}`, `{{BAUDRATE}}`, `{{SERIAL_PAYLOAD}}`, `{{HEX_STREAM}}`, `{{PAYLOAD_LEN}}`, `{{PACKET_SEQ}}`) validated in real time by the built-in JSON syntax checker.
-3. **Raw Transparent Stream:** Bypasses JSON wrapping entirely to stream raw binary/Modbus/ASCII bytes over TCP sockets.
+![SynaptiX DTU Transfer 1-1 Port-to-Port Workspace](/images/synaptix_dtu_transfer.png)
 
-::: info Cellular / LTE Monthly Data Estimator
-Section `3` continuously calculates **Estimated Bus Load (`%`)** and **Estimated Monthly Data (`MB/month`)** from your active register count, payload byte length, and `PublishIntervalSec`—helping engineers size industrial 4G/LTE M2M SIM data plans accurately before field deployment.
-:::
+**Data Transfer (Port-to-Port 1-1)** provides a dedicated, zero-FBD byte-stream router (`SYNX-DTU-485` and Transfer-capable gateways) that pairs serial ports and network channels directly:
+
+- **Master Enable (`Enable DTU Transfer`):** Toggles the entire 1-1 transfer engine; when disabled, the workspace is safely dimmed without losing configured routes.
+- **1-1 Routing Table (`Max 8 Routes`):** Click **+ Add Route** to pair `Port A ↔ Port B` across `RS-485 #1..#4`, `Client` (TCP/UDP), `Server` (TCP/UDP), or `MQTT`. Each port can participate in at most **one active route** to prevent bus contention. Configure `Direction` (`Bidirectional` or unidirectional), `PayloadMode` (`Raw`, `JSON`, `Modbus TCP↔RTU`), `FrameTimeoutMs` (default `20 ms`), and `MaxPacketSize` (default `512` bytes).
+- **Endpoint Channel Cards:**
+  - **Client Channel (TCP / UDP):** Protocol (`TCP` / `UDP`), `Remote Host`, `Port`, `Heartbeat Payload`, `Registration Payload`, plus `Hex Payload` and `Clear serial buffer on connect` options.
+  - **Local Server Channel (TCP / UDP):** Protocol (`TCP` / `UDP`), `Listen Port`, `Max (1..4)` concurrent clients, and `Kick old client`.
+  - **MQTT Transfer Channel:** `Data Encoding` (`Hex String`, etc.), `Publish Topic`, and `Subscribe Topic` (reusing the global MQTT Broker profile).
+- **1-1 Transfer & Traffic Inspector (Right Column):** Displays live per-route `Status` (`Standby`, `Active`, `Disabled`) alongside real-time `TxPackets` and `RxPackets` counters with a manual **Refresh** button.
 
 ---
 

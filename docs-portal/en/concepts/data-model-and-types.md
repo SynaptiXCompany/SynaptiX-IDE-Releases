@@ -97,7 +97,7 @@ In industrial automation, mistyping a value (such as entering a fractional `"25.
 | :---: | :--- | :--- | :---: |
 | `INT32` | `"100.0"` or `"100,0"` | Auto-Normalize (removes zero fraction) | `100` |
 | `INT32` | `"25.5"` or `"abc"` | Auto-Revert (rejects fraction/letters on integer) | *Keeps prior value* |
-| `REAL` | `"25"` or `"25,5"` | Auto-Normalize (`25` $\rightarrow$ `25.0`; `,` $\rightarrow$ `.`) | `25.0` / `25.5` |
+| `REAL` | `"25"` or `"25,5"` | Auto-Normalize (`25` → `25.0`; `,` → `.`) | `25.0` / `25.5` |
 | `BOOL` | `"1"`, `"on"`, `"bật"` / `"0"`, `"off"`, `"tắt"` | Auto-Normalize to `1` or `0` | `1` / `0` |
 
 ---

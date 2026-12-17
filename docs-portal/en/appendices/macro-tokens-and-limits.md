@@ -31,7 +31,7 @@ When `PayloadMode` is set to `Custom` inside [`MQTT_PUB`](/blocks/mqtt-pub), [`H
 | `{unit}` | `MQTT_PUB`, `HTTP_CLIENT` | Engineering unit string assigned to the primary tag or block (`bar`, `°C`, `kW`, `%`). | `Unit = "bar"` | `bar` |
 
 ::: tip Compact Multi-Field Custom Template Pattern (`<= 512 bytes` Worst-Case for `MQTT_PUB` & `HTTP_CLIENT`)
-When building custom schemas for AWS IoT Core or ThingsBoard, `MQTT_PUB` and `HTTP_CLIENT` share the **`512`-byte** Outbound firmware template buffer (`256` registers) validated via `MqttPayloadLengthCalculator` (worst-case expanded length $L_{\text{worst}} \le 512\text{ B}$), while `TCP_CLIENT` supports up to `128` characters:
+When building custom schemas for AWS IoT Core or ThingsBoard, `MQTT_PUB` and `HTTP_CLIENT` share the **`512`-byte** Outbound firmware template buffer (`256` registers) validated via `MqttPayloadLengthCalculator` (worst-case expanded length `L_worst <= 512 B`), while `TCP_CLIENT` supports up to `128` characters:
 ```json
 {"id":"{device}","t":{ts},"d":{"p_bar":{val1:2},"q_lpm":{val2:1},"ok":{val3:0}}}
 ```

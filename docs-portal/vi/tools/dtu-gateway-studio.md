@@ -12,48 +12,52 @@ Dòng thiết bị **SynaptiX DTU (`SYNX-DTU-485`)** và **SynaptiX Gateway (`SY
 
 Khi khởi tạo dự án với mẫu thiết bị **SynaptiX DTU**, toàn bộ thông số cầu nối dữ liệu, bảng quét Modbus và định dạng bản tin JSON được cấu hình trực quan ngay trong [Không gian Hệ thống — System Workspace (`Ctrl+1`)](/vi/workspaces/system-tab). Đối với các dòng thiết bị lai có I/O như SynaptiX Controller hay Remote I/O có mạng, kỹ sư cũng dễ dàng cấu hình các phân hệ truyền thông tương tự qua Tab Hệ thống.
 
-::: tip Hướng dẫn Cấu hình Nhanh Cầu nối DTU Gateway
-Chỉ cần thực hiện 4 bước tuần tự theo danh mục điều hướng bên trái giao diện:
-1. **Mục 0 (RS-485):** Khai báo danh sách cảm biến cần đọc (Slave ID, thanh ghi, chu kỳ quét) hoặc chế độ truyền trong suốt (Passthrough).
-2. **Mục 1 (Wi-Fi):** Nhập tên Wi-Fi (SSID) và mật khẩu để thiết bị kết nối vào mạng nhà máy (hỗ trợ DHCP hoặc IP tĩnh).
-3. **Mục 2 (Cloud Uplink):** Chọn giao thức đẩy dữ liệu: **MQTT** (đám mây AWS IoT, EMQX, HiveMQ), **HTTP REST Webhook** hoặc **TCP Socket**.
-4. **Mục 3 (Payload / JSON):** Tùy chỉnh mẫu gói tin JSON và nhịp gửi định kỳ (ví dụ: mỗi `5 giây`).
+::: tip Hướng dẫn Cấu hình Nhanh Cầu nối DTU Gateway & Transfer
+Thực hiện theo các phân mục điều hướng bên trái trong không gian **Hệ thống (`Ctrl+1`)** để cấu hình Gateway hoặc cầu nối truyền dẫn 1-1:
+1. **RS-485 Modbus (`Mục 0`):** Khai báo cổng nối tiếp (`1200..115200 bps`), bảng quét thanh ghi Slave hoặc chế độ truyền trong suốt.
+2. **Mạng Wi-Fi (`Mục 1`):** Nhập thông tin trạm thu (`SSID`, mật khẩu) với DHCP hoặc IPv4 tĩnh.
+3. **Kênh Mạng & Đám mây (`Mục 2..5`):** Cấu hình **MQTT Client**, **TCP Client**, hoặc **Zigbee Wireless** (riêng **HTTP Client** cấu hình qua khối [`HTTP_CLIENT`](/vi/blocks/http-client) trong cụm 16 slot Unified Outbound V3 `0x2000..0x33FF`).
+4. **Truyền Dữ liệu 1-1 (`Mục 6 — Transfer 1-1`):** Ghép cặp trực tiếp `Port A ↔ Port B` (`RS-485`, `TCP/UDP Client`, `TCP/UDP Server`, `MQTT`) không qua logic FBD.
 :::
 
 ---
 
-## 1. Bốn Phân mục Điều hướng Dọc (4 Guided Sidebar Sections)
+## 1. Các Phân mục Điều hướng Dọc (`Sections 0 .. 6`)
 
-Thanh điều hướng dọc bên trái của DTU Gateway Studio chia quy trình tích hợp thành 4 bước kỹ thuật tuần tự, đi kèm huy hiệu trạng thái trực quan (số kênh thanh ghi, tên `SSID`, giao thức Uplink và chu kỳ đẩy tin):
+Thanh điều hướng dọc bên trái chia cấu hình thiết bị thành các phân mục tự động lọc theo năng lực phần cứng, kèm huy hiệu trạng thái trực tiếp (`ports`, `Active`, `Disabled`, hoặc `active/total` route):
 
-### Phân mục `0`: Quét Kênh RS-485 & Chế độ Cổng Nối tiếp (`RS-485`)
+### Phân mục `0`: RS-485 Modbus (`ModbusMaster` / `ModbusSlave` / `Transference`)
 Thiết lập cổng vật lý (`RS-485 #1 .. #4`), thông số khung truyền (`1200 .. 115200 bps`, `8N1` / `8E1` / `8O1` / `8N2`), thời gian chờ phản hồi và chế độ vận hành:
 - **Modbus RTU Master (`ModbusMaster`):** Khai báo danh sách thanh ghi cảm biến cần quét định kỳ (`Slave ID`, `FC01..FC04` / `FC05..FC16`, địa chỉ 1-based, kiểu `INT16`/`UINT16`/`INT32`/`REAL`/`BOOL`, thứ tự byte `ABCD`/`CDAB`/`BADC`/`DCBA`, hệ số nhân `Scale` và tên gợi nhớ Tag).
 - **Modbus RTU Slave (`ModbusSlave`):** Đưa cổng về vai trò trạm ngoại vi phục vụ [Bản đồ Thanh ghi SCADA Cố định](/vi/tools/rs485-and-scada-slave) theo mã trạm `Slave ID (1..247)`.
-- **Truyền Trong suốt (`Transference` / Passthrough):** Thu nhận nguyên vẹn chuỗi byte thô hoặc ký tự ASCII (đầu cân điện tử, máy quét barcode, máy in công nghiệp) dựa trên khoảng lặng ngắt khung `FrameTimeoutDelayMs` (mặc định `20 ms`, gói tối đa `512..2048 bytes`) và chuyển thẳng lên kênh Uplink.
+- **Truyền Trong suốt (`Transference` / Passthrough):** Thu nhận nguyên vẹn chuỗi byte thô hoặc ký tự ASCII (đầu cân điện tử, máy quét barcode, máy in công nghiệp) dựa trên khoảng lặng ngắt khung `FrameTimeoutDelayMs` (mặc định `20 ms`, gói tối đa `512..2048 bytes`) để chuyển thẳng ra kênh mạng.
 
-### Phân mục `1`: Kết nối Không dây Wi-Fi & Địa chỉ IPv4 (`Wi-Fi`)
-Cấu hình phân hệ thu phát Wi-Fi 2.4 GHz (`WifiEnabled`, `WifiAutoReconnect`, `SSID`, `Password`, quét danh sách mạng lân cận kèm chỉ số sóng `dBm`) kết hợp chế độ **DHCP** hoặc IP Tĩnh (`Static IPv4`) (`StaticIp`, `SubnetMask`, `Gateway`, `Primary/Secondary DNS`) và kiểm tra địa chỉ `MAC` phần cứng.
+### Phân mục `1`: Mạng Wi-Fi (`Wi-Fi Network`)
+Cấu hình phân hệ thu phát Wi-Fi 2.4 GHz (`WifiEnabled`, `WifiAutoReconnect`, `SSID`, `Password`, quét danh sách mạng lân cận kèm chỉ số sóng `dBm`) kết hợp chế độ **DHCP** hoặc IP Tĩnh (`StaticIp`, `SubnetMask`, `Gateway`, `Primary/Secondary DNS`) và kiểm tra địa chỉ `MAC` phần cứng.
 
-### Phân mục `2`: Giao thức Đẩy Dữ liệu Đám mây (`Cloud Uplink`)
-Định tuyến dữ liệu thu thập được lên một trong ba giao thức mạng công nghiệp:
+### Phân mục `2 .. 5`: MQTT Client, HTTP Client, TCP Client & Zigbee Wireless
+Thiết lập các kênh truyền thông IP và vô tuyến theo năng lực thiết bị:
 
-| Chế độ Uplink | Tham số Cấu hình Trọng tâm | Cơ chế Độ tin cậy & Bảo mật |
+| Phân mục | Tham số Cấu hình Trọng tâm | Độ tin cậy & Ghi chú Giao thức |
 | :--- | :--- | :--- |
-| `MQTT` (`MQTT / MQTTS`) | Broker Host, Port (`1883`/`8883`), Client ID, Username/Password, Publish Topic, Subscribe Topic, `QoS 0/1/2`, `Retain`. | Hỗ trợ đầy đủ chứng chỉ X.509 Root CA & Mutual TLS (`mTLS`), ghi đè SNI, cùng bản tin di chúc Last Will & Testament (LWT). |
-| `TCP Socket` (`Client` / `Server`) | Chế độ Socket (`Client` kết nối tới `RemoteHost:RemotePort`, hoặc `Server` lắng nghe tại `LocalPort`). | Tự động nối lại theo `ReconnectDelaySec`, gói giữ phiên `HeartbeatPayload` (`PING` mỗi `30 giây`) và Gói Báo danh Định danh chuẩn IEC 62443 (`None`, `OnConnect`, hoặc `PrependToEveryPacket`). |
+| `MQTT Client` (`Mục 2`) | Broker Host, Port (`1883`/`8883`), Client ID, Username/Password, Publish/Subscribe Topic, `QoS 0/1/2`, `Retain`. | Hỗ trợ đầy đủ chứng chỉ X.509 Root CA & Mutual TLS (`mTLS`), ghi đè SNI, cùng bản tin di chúc Last Will & Testament (LWT). |
+| `HTTP Client` (`Mục 3`) | Cấu hình qua khối [`HTTP_CLIENT`](/vi/blocks/http-client) trên Sơ đồ Logic (`POST`/`PUT`, `Url <= 87 ký tự`, `CustomHeaders <= 95 ký tự` tại `0x3900..0x3BFF`). | Dùng chung cụm **16 slot Unified Outbound V3** (`0x2000..0x33FF`) với `MQTT_PUB`. |
+| `TCP Client` (`Mục 4`) | `RemoteHost:RemotePort`, `ReconnectDelaySec`, gói giữ phiên `HeartbeatPayload` (`PING`) và Gói Báo danh chuẩn IEC 62443 (`None`, `OnConnect`, `PrependToEveryPacket`). | Hỗ trợ luồng Socket thô liên tục hoặc bản mẫu tùy biến (`<= 128 ký tự`). |
+| `Zigbee Wireless` (`Mục 5`) | PAN ID, kênh RF, vai trò Coordinator/Router và các nút cảm biến (`0x1700..0x173F`). | Hiển thị trên các dòng phần cứng có hỗ trợ Zigbee. |
 
-*(Lưu ý: Từ chuẩn **Unified Outbound V3**, các kết nối **HTTP REST** được cấu hình trực tiếp bằng khối [`HTTP_CLIENT`](/vi/blocks/http-client) trên Logic Graph dùng chung cụm 16 slot Outbound `0x2000..0x33FF` thay cho mục cấu hình HTTP rời trong DTU Studio.)*
+### Phân mục `6`: Truyền Dữ liệu Port-to-Port (`Transfer 1-1`)
 
-### Phân mục `3`: Định thời, Bộ Định dạng JSON & Ước tính Dung lượng (`Timing`)
-Điều khiển nhịp quét/phát dữ liệu (`PollingIntervalMs`, `PublishIntervalSec`, tối ưu gửi khi thay đổi `SendOnChange`) và đóng gói bản tin theo 3 chế độ:
-1. **Chuẩn Công nghiệp IEC (No-Code Standard):** Tích chọn trực quan các trường `Device ID`, `Timestamp UTC`, `Port Index`, `Sequence Counter`, `Hex Stream`, `Payload Length` kèm khung xem trước JSON tức thì.
-2. **Mẫu JSON Tùy biến (`Custom JSON Template`):** Tự do thiết kế cấu trúc JSON riêng cho AWS IoT, ThingsBoard, ERP thông qua hệ thống Macro DTU (`{{DEVICE_ID}}`, `{{TIMESTAMP}}`, `{{PORT}}`, `{{BAUDRATE}}`, `{{SERIAL_PAYLOAD}}`, `{{HEX_STREAM}}`, `{{PAYLOAD_LEN}}`, `{{PACKET_SEQ}}`), tích hợp bộ kiểm tra lỗi cú pháp JSON thời gian thực.
-3. **Luồng Byte Thô (`Raw Transparent Passthrough`):** Bỏ qua hoàn toàn lớp vỏ JSON để truyền thẳng luồng byte nhị phân/Modbus/ASCII qua TCP Socket.
+![Không gian Cấu hình DTU Transfer 1-1 trên SynaptiX IDE](/images/synaptix_dtu_transfer.png)
 
-::: info Công cụ Ước tính Dung lượng Gói cước 4G/LTE Hàng tháng
-Phân mục `3` tự động tính toán **Tải Đường truyền RS-485 (`Estimated Bus Load %`)** và **Lưu lượng Dữ liệu Ước tính Hàng tháng (`MB/tháng`)** dựa trên số lượng thanh ghi, kích thước gói JSON và chu kỳ gửi `PublishIntervalSec` — giúp kỹ sư chọn đúng gói cước SIM M2M 4G/LTE cho các trạm quan trắc xa.
-:::
+**Data Transfer (Port-to-Port 1-1)** là phân hệ định tuyến luồng byte thuần túy dành cho `SYNX-DTU-485` và các Gateway hỗ trợ Transfer, ghép cặp trực tiếp giữa cổng nối tiếp và kênh mạng mà **không cần qua khối logic FBD**:
+
+- **Công tắc Tổng (`Enable DTU Transfer`):** Bật/tắt toàn bộ động cơ chuyển tiếp 1-1; khi tắt, vùng cấu hình được làm mờ an toàn mà không làm mất bảng định tuyến đã khai báo.
+- **Bảng Định tuyến 1-1 (`Max 8 Routes`):** Nhấn **+ Add Route** để ghép cặp `Port A ↔ Port B` giữa `RS-485 #1..#4`, `Client` (TCP/UDP), `Server` (TCP/UDP) hoặc `MQTT`. Mỗi cổng chỉ được tham gia tối đa **1 tuyến hoạt động** để chống xung đột bus. Tùy chỉnh `Direction` (hai chiều `Bidirectional` hoặc một chiều), `PayloadMode` (`Raw`, `JSON`, `Modbus TCP↔RTU`), `FrameTimeoutMs` (mặc định `20 ms`) và `MaxPacketSize` (mặc định `512` bytes).
+- **Thẻ Cấu hình Kênh Đích (`Endpoint Channels`):**
+  - **Client Channel (TCP / UDP):** Giao thức (`TCP` / `UDP`), `Remote Host`, `Port`, `Heartbeat Payload`, `Registration Payload`, kèm tùy chọn `Hex Payload` và `Clear serial buffer on connect`.
+  - **Local Server Channel (TCP / UDP):** Giao thức (`TCP` / `UDP`), `Listen Port`, số lượng kết nối tối đa `Max (1..4)` và `Kick old client`.
+  - **MQTT Transfer Channel:** Chọn `Data Encoding` (`Hex String`, v.v.), `Publish Topic` và `Subscribe Topic` (dùng chung cấu hình MQTT Broker toàn cục).
+- **Cột Giám sát Lưu lượng (`1-1 TRANSFER & TRAFFIC`):** Hiển thị trực tiếp trạng thái từng tuyến (`Standby`, `Active`, `Disabled`) cùng bộ đếm gói tin `TxPackets` / `RxPackets` và nút **Refresh**.
 
 ---
 

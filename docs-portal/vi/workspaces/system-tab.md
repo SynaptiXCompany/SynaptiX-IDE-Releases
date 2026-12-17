@@ -36,7 +36,7 @@ Phần thân chính của **System Workspace** được thiết kế theo kiến
 
 | Phân vùng Giao diện | Chiều rộng / Vị trí | Thành phần Trọng tâm | Vai trò Vận hành |
 | :--- | :--- | :--- | :--- |
-| **Cột 1: Điều hướng Phân hệ (Subsystems Nav)** | `220px` &bull; Trái | Danh sách 6 phân hệ ngoại vi kèm huy hiệu trạng thái & nút **Lưu Cấu hình** | Cho phép chuyển mạch nhanh giữa các bus truyền thông (`RS-485`, `Wi-Fi`, `MQTT`, `HTTP`, `TCP`, `Zigbee`). Tự động hiển thị/ẩn dựa theo cờ năng lực phần cứng của thiết bị. |
+| **Cột 1: Điều hướng Phân hệ (Subsystems Nav)** | `220px` &bull; Trái | Danh sách 7 phân hệ ngoại vi kèm huy hiệu trạng thái & nút **Lưu Cấu hình** | Cho phép chuyển mạch nhanh giữa các bus truyền thông (`RS-485`, `Wi-Fi`, `MQTT`, `HTTP`, `TCP`, `Zigbee`, `Transfer (1-1)`). Tự động hiển thị/ẩn dựa theo cờ năng lực phần cứng của thiết bị. |
 | **Cột 2: Biểu mẫu Tham số (Parameter Form)** | Linh hoạt &bull; Giữa | Bảng thiết lập cổng, tốc độ Baud, danh sách quét thanh ghi, thông số mạng IP và chứng chỉ | Cung cấp các trường nhập dữ liệu tích hợp cơ chế bảo vệ chống nhập sai (Bad-Data Defense), chuyển mạch chế độ Master/Slave và bộ chọn định dạng dữ liệu. |
 | **Cột 3: Giám sát Ngữ cảnh (Live Context Inspector)** | `340px` &bull; Phải | Bắt gói tin Hex thời gian thực, sơ đồ chân đấu dây nhanh & đo tải đường truyền | Hiển thị chuỗi TX/RX thực tế trên đường truyền, mã lỗi CRC, ước tính dung lượng gói tin và sơ đồ đấu dây chân chống nhiễu. |
 
@@ -160,7 +160,7 @@ sequenceDiagram
 Việc thay đổi tốc độ truyền UART RS-485 hoặc chuyển đổi từ IP Tĩnh sang DHCP sẽ lập tức ngắt quãng luồng truyền thông hiện tại của trạm. Hãy chỉ thực hiện thay đổi tham số mạng trong các khung giờ bảo trì hoặc khi dây chuyền đang ở trạng thái dừng an toàn (Safe Stop).
 :::
 
-- **Kiểm tra Trở Đầu cuối RS-485 (120 $\Omega$):** Đảm bảo gạt bật công tắc trở đầu cuối 120 $\Omega$ tại hai điểm mút xa nhất của tuyến cáp RS-485 và tắt điện trở tại các trạm trung gian để triệt tiêu sóng phản xạ gây lỗi CRC.
+- **Kiểm tra Trở Đầu cuối RS-485 (120 Ω):** Đảm bảo gạt bật công tắc trở đầu cuối 120 Ω tại hai điểm mút xa nhất của tuyến cáp RS-485 và tắt điện trở tại các trạm trung gian để triệt tiêu sóng phản xạ gây lỗi CRC.
 - **Sử dụng Chức năng Đọc Cấu hình (`F6`) Trước khi Can thiệp:** Luôn luôn nhấn `F6` để tải bản cấu hình đang lưu trên thiết bị về máy tính làm bản lưu trữ dự phòng (Backup) trước khi nạp cấu hình mới.
 - **Bảo mật Chứng chỉ MQTT TLS:** Khi đưa thiết bị vào mạng Internet, luôn sử dụng cổng bảo mật `8883` với chứng chỉ CA và khóa riêng tư mTLS để ngăn chặn các cuộc tấn công nghe lén hoặc giả mạo lệnh điều khiển.
 

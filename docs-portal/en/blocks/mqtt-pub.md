@@ -86,7 +86,7 @@ The `MQTT_PUB` block transforms industrial tags into cloud messages across 3 fle
 ## 5. Validation, Error Handling & Live Diagnostics
 
 - **Real-Time Topic Validator & Sanitizer:** If `Topic` is empty, contains spaces, or includes subscriber wildcards (`+` or `#`), `HasTopicError` highlights the input immediately. Clicking **Sanitize** (`SanitizeTopicCommand`) strips illegal characters automatically.
-- **`512`-Byte Worst-Case & Unsupported Token Guard:** In `Custom` mode, `MqttPayloadLengthCalculator` computes worst-case expanded length ($L_{\text{worst}} = L_{\text{static}} + \sum(\text{MaxExpanded} - \text{PlaceholderLen}) \le 512\text{ bytes}$, reserving `12` chars for `{val}`, `5` for `{tag}`, `10` for `{ts}`, and `32` for `{device}`). Exceeding `512` bytes or typing an unknown placeholder triggers `CustomTemplateValidationError` prior to compilation (`ERR_TOO_LONG` guard).
+- **`512`-Byte Worst-Case & Unsupported Token Guard:** In `Custom` mode, `MqttPayloadLengthCalculator` computes worst-case expanded length (`L_worst = L_static + sum(MaxExpanded - PlaceholderLen) <= 512 bytes`, reserving `12` chars for `{val}`, `5` for `{tag}`, `10` for `{ts}`, and `32` for `{device}`). Exceeding `512` bytes or typing an unknown placeholder triggers `CustomTemplateValidationError` prior to compilation (`ERR_TOO_LONG` guard).
 - **Live Payload Preview (`PreviewPayloadText`):** Renders the exact expanded JSON payload in real time inside the Inspector, and tracks `PublishCount`, `LastPublishedTime`, and `LastPublishedPayload` during [Online Live Debug](/tools/simulator-and-live-debug) (`F8`).
 
 ---

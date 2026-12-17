@@ -97,7 +97,7 @@ Trong vận hành tự động hóa, việc lỡ tay gõ nhầm một giá trị
 | :---: | :--- | :--- | :---: |
 | `INT32` | `"100.0"` hoặc `"100,0"` | Tự động chuẩn hóa (bỏ đuôi thập phân `.0`) | `100` |
 | `INT32` | `"25.5"` hoặc `"abc"` | Tự động hoàn nguyên (từ chối số lẻ/chữ trên số nguyên) | *Giữ nguyên giá trị cũ* |
-| `REAL` | `"25"` hoặc `"25,5"` | Tự động chuẩn hóa (`25` $\rightarrow$ `25.0`; đổi `,` thành `.`) | `25.0` / `25.5` |
+| `REAL` | `"25"` hoặc `"25,5"` | Tự động chuẩn hóa (`25` → `25.0`; đổi `,` thành `.`) | `25.0` / `25.5` |
 | `BOOL` | `"1"`, `"on"`, `"bật"` / `"0"`, `"off"`, `"tắt"` | Tự động chuẩn hóa thành `1` hoặc `0` | `1` / `0` |
 
 ---

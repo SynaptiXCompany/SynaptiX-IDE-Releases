@@ -31,7 +31,7 @@ Khi đặt chế độ `PayloadMode` sang `Custom` bên trong khối [`MQTT_PUB`
 | `{unit}` | `MQTT_PUB`, `HTTP_CLIENT` | Chuỗi đơn vị kỹ thuật khai báo trên biến hoặc khối (`bar`, `°C`, `kW`, `%`). | `Unit = "bar"` | `bar` |
 
 ::: tip Mẹo Viết Mẫu JSON Tùy biến (`<= 512 bytes` Worst-Case cho `MQTT_PUB` & `HTTP_CLIENT`)
-Khi thiết kế bản tin cho AWS IoT Core hoặc ThingsBoard, `MQTT_PUB` và `HTTP_CLIENT` dùng chung bộ đệm bản mẫu **`512` bytes** (`256` thanh ghi) được thẩm định qua `MqttPayloadLengthCalculator` (chiều dài bung xấu nhất $L_{\text{worst}} \le 512\text{ B}$), trong khi `TCP_CLIENT` hỗ trợ tối đa `128` ký tự:
+Khi thiết kế bản tin cho AWS IoT Core hoặc ThingsBoard, `MQTT_PUB` và `HTTP_CLIENT` dùng chung bộ đệm bản mẫu **`512` bytes** (`256` thanh ghi) được thẩm định qua `MqttPayloadLengthCalculator` (chiều dài bung xấu nhất `L_worst <= 512 B`), trong khi `TCP_CLIENT` hỗ trợ tối đa `128` ký tự:
 ```json
 {"id":"{device}","t":{ts},"d":{"p_bar":{val1:2},"q_lpm":{val2:1},"ok":{val3:0}}}
 ```

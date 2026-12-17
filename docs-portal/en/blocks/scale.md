@@ -13,9 +13,12 @@ The `SCALE` (**Analog Linear Scaler & Calibrator**) function block transforms ra
 
 Every scan cycle, `SCALE` evaluates the standard industrial linear transfer equation followed by optional saturation clamping:
 
-$$y_{\text{raw}} = \text{Gain} \cdot x + \text{Offset}$$
+```text
+y_raw = Gain × x + Offset
 
-$$y_{\text{out}} = \begin{cases} \min(\max(y_{\text{raw}}, \text{ClampMin}), \text{ClampMax}) & \text{if } \text{IsClamped} = \text{true} \\ y_{\text{raw}} & \text{if } \text{IsClamped} = \text{false} \end{cases}$$
+y_out = min(max(y_raw, ClampMin), ClampMax)   (when IsClamped = true)
+      = y_raw                                 (when IsClamped = false)
+```
 
 To eliminate error-prone hand calculations during field commissioning, the Inspector includes a **2-Point Calibration Calculator** that automatically derives `Gain`, `Offset`, `ClampMin`, and `ClampMax` from two known physical reference points `(CalibRaw1, CalibEng1)` and `(CalibRaw2, CalibEng2)`.
 
@@ -61,7 +64,10 @@ Instead of solving simultaneous linear equations manually, enter two empirical s
 
 Upon clicking **Calculate**, the IDE computes:
 
-$$\text{Gain} = \text{round}\!\left(\frac{Y_2 - Y_1}{X_2 - X_1},\; 6\right), \qquad \text{Offset} = \text{round}\!\left(Y_1 - \text{Gain} \cdot X_1,\; 6\right)$$
+```text
+Gain   = round((Y2 - Y1) / (X2 - X1), 6)
+Offset = round(Y1 - Gain × X1, 6)
+```
 
 and automatically sets `ClampMin = min(Y1, Y2)`, `ClampMax = max(Y1, Y2)`, and `IsClamped = true`.
 
@@ -79,7 +85,7 @@ and automatically sets `ClampMin = min(Y1, Y2)`, `ClampMax = max(Y1, Y2)`, and `
 ## 4. Signal Conditioning & Clamping Rules
 
 The `SCALE` block computes its calibrated output across two deterministic stages:
-1. **Linear Transformation:** $y = \text{Gain} \cdot x + \text{Offset}$ (where $x$ is the raw input from `InputTag` or pin `In`).
+1. **Linear Transformation:** `y = Gain × x + Offset` (where `x` is the raw input from `InputTag` or pin `In`).
 2. **Safe Clamping (`IsClamped = true`):** If the computed value falls outside `[ClampMin .. ClampMax]`, it is automatically clamped to the nearest boundary, protecting downstream logic from broken sensor cables or ADC outliers.
 
 ---

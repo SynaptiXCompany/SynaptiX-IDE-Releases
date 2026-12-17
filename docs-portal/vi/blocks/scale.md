@@ -13,9 +13,12 @@ Khối hàm `SCALE` (**Analog Linear Scaler & Calibrator**) chuyển đổi giá
 
 Ở mỗi chu kỳ quét, khối `SCALE` tính toán phương trình tuyến tính chuẩn công nghiệp kết hợp bộ khóa biên bão hòa an toàn:
 
-$$y_{\text{raw}} = \text{Gain} \cdot x + \text{Offset}$$
+```text
+y_raw = Gain × x + Offset
 
-$$y_{\text{out}} = \begin{cases} \min(\max(y_{\text{raw}}, \text{ClampMin}), \text{ClampMax}) & \text{khi } \text{IsClamped} = \text{true} \\ y_{\text{raw}} & \text{khi } \text{IsClamped} = \text{false} \end{cases}$$
+y_out = min(max(y_raw, ClampMin), ClampMax)   (khi IsClamped = true)
+      = y_raw                                 (khi IsClamped = false)
+```
 
 Để loại bỏ sai sót tính nhẩm khi nghiệm thu tại hiện trường, thanh Inspector tích hợp sẵn **Công cụ Hiệu chuẩn 2 Điểm (2-Point Calibration Calculator)** tự động giải hệ phương trình tìm `Gain`, `Offset`, `ClampMin` và `ClampMax` từ 2 điểm đo chuẩn thực tế `(CalibRaw1, CalibEng1)` và `(CalibRaw2, CalibEng2)`.
 
@@ -61,7 +64,10 @@ Thay vì phải tự bấm máy tính giải phương trình đường thẳng, 
 
 Khi nhấn nút tính toán, SynaptiX IDE tự động xác định:
 
-$$\text{Gain} = \text{round}\!\left(\frac{Y_2 - Y_1}{X_2 - X_1},\; 6\right), \qquad \text{Offset} = \text{round}\!\left(Y_1 - \text{Gain} \cdot X_1,\; 6\right)$$
+```text
+Gain   = round((Y2 - Y1) / (X2 - X1), 6)
+Offset = round(Y1 - Gain × X1, 6)
+```
 
 đồng thời tự động gán `ClampMin = min(Y1, Y2)`, `ClampMax = max(Y1, Y2)` và bật `IsClamped = true`.
 
@@ -79,7 +85,7 @@ $$\text{Gain} = \text{round}\!\left(\frac{Y_2 - Y_1}{X_2 - X_1},\; 6\right), \qq
 ## 4. Quy tắc Tính toán & Kẹp Biên An toàn
 
 Khối `SCALE` tính toán giá trị ngõ ra theo 2 bước tức thời trong vòng quét:
-1. **Quy đổi tuyến tính:** $y = \text{Gain} \cdot x + \text{Offset}$ (với $x$ là giá trị thô từ ngõ vào `InputTag` hoặc chân `In`).
+1. **Quy đổi tuyến tính:** `y = Gain × x + Offset` (với `x` là giá trị thô từ ngõ vào `InputTag` hoặc chân `In`).
 2. **Kẹp biên an toàn (`IsClamped = true`):** Nếu giá trị tính ra vượt ra ngoài khoảng `[ClampMin .. ClampMax]`, ngõ ra tự động được kẹp về giá trị biên gần nhất, bảo vệ hệ thống khỏi hiện tượng cảm biến đứt dây sinh ra số âm hoặc vọt lố.
 
 ---

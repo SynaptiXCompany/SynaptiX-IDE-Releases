@@ -12,9 +12,9 @@
 The `MATH` (**Arithmetic Logic Unit**) function block evaluates mathematical operations across numeric operands (`INT32` and `REAL` / `Float32`) and writes the computed result to a designated destination tag (`OUT`).
 
 - **IEC 61131-3 Arithmetic Operators:** Supports fundamental mathematical operations: Addition (`ADD`), Subtraction (`SUB`), Multiplication (`MUL`), Division (`DIV`), and Modulo Remainder (`MOD`).
-- **Extensible Operand Chaining ($2 \dots 8$ Pins):** While conventional PLC math blocks often restrict operations to two inputs, `MATH` allows chaining up to 8 operands for Addition, Subtraction, and Multiplication (evaluated left-to-right: $A - B - C - \dots$). Division and Modulo strictly enforce 2 operands per industrial safety standards.
+- **Extensible Operand Chaining (`2 .. 8` Pins):** While conventional PLC math blocks often restrict operations to two inputs, `MATH` allows chaining up to 8 operands for Addition, Subtraction, and Multiplication (evaluated left-to-right: `A - B - C - ...`). Division and Modulo strictly enforce 2 operands per industrial safety standards.
 - **Dynamic Type Promotion (`ANY_NUM`):** When set to `Automatic (Auto)`, the block automatically promotes the calculation to IEEE-754 `REAL` if any operand is floating-point; otherwise, it computes in signed 32-bit integer arithmetic (`INT32`).
-- **Division-by-Zero Protection:** In event of a zero divisor ($x / 0$), the block suppresses runtime crashes, retains the last valid output state, and raises a diagnostic fault indicator.
+- **Division-by-Zero Protection:** In event of a zero divisor (`x / 0`), the block suppresses runtime crashes, retains the last valid output state, and raises a diagnostic fault indicator.
 - **Interactive Live Simulation:** The configuration dialog includes a real-time ALU diagnostics test bench where engineers can inject sample values and verify formulas before commissioning to hardware.
 
 ---
@@ -37,7 +37,7 @@ The `MATH` (**Arithmetic Logic Unit**) function block evaluates mathematical ope
 | Arithmetic Operator | `ADD`, `SUB`, `MUL`, `DIV`, `MOD` | `ADD` (`+`) | Selects the arithmetic function evaluated by the block. |
 | Data Type Mode | `Auto`, `INT32`, `REAL` | `Auto` | Selects computation data type. In `Auto`, promotes to `REAL` if any operand is floating-point. |
 | Output Result Tag (`OUT`) | `TagModel?` (`VREG`) | `VREG0` | Destination virtual register storing the computation result. |
-| Input Operands List | $2 \dots 8$ Pins | 2 Pins (`IN1`, `IN2`) | Dynamic list of input operands. Each pin can be independently assigned to a Tag Variable or a Constant scalar value. |
+| Input Operands List | `2 .. 8` Pins | 2 Pins (`IN1`, `IN2`) | Dynamic list of input operands. Each pin can be independently assigned to a Tag Variable or a Constant scalar value. |
 
 ---
 
@@ -47,11 +47,11 @@ The `MATH` (**Arithmetic Logic Unit**) function block evaluates mathematical ope
 
 | Operator | Symbol | Allowable Pins | Algebraic Formula (Left-to-Right) | Industrial Behavior |
 | :--- | :---: | :---: | :--- | :--- |
-| Addition (`ADD`) | `+` | $2 \dots 8$ | $OUT = IN_1 + IN_2 + \dots + IN_n$ | Summation of multiple process variables, offsets, or sensor readings. |
-| Subtraction (`SUB`) | `-` | $2 \dots 8$ | $OUT = IN_1 - IN_2 - \dots - IN_n$ | Evaluates sequential difference from left to right (e.g., differential pressure, gross-to-tare deduction). |
-| Multiplication (`MUL`) | `*` | $2 \dots 8$ | $OUT = IN_1 \times IN_2 \times \dots \times IN_n$ | Multi-factor product (e.g., volumetric rate $\times$ density $\times$ correction factor). |
-| Division (`DIV`) | `/` | Exactly 2 | $OUT = IN_1 / IN_2$ | Quotients. Division by zero ($IN_2 = 0$) prevents CPU halt and flags a runtime fault. |
-| Modulo (`MOD`) | `%` | Exactly 2 | $OUT = IN_1 \pmod{IN_2}$ | Remainder of integer division (e.g., circular queue indexing, step distribution). |
+| Addition (`ADD`) | `+` | `2 .. 8` | `OUT = IN1 + IN2 + ... + INn` | Summation of multiple process variables, offsets, or sensor readings. |
+| Subtraction (`SUB`) | `-` | `2 .. 8` | `OUT = IN1 - IN2 - ... - INn` | Evaluates sequential difference from left to right (e.g., differential pressure, gross-to-tare deduction). |
+| Multiplication (`MUL`) | `*` | `2 .. 8` | `OUT = IN1 × IN2 × ... × INn` | Multi-factor product (e.g., volumetric rate × density × correction factor). |
+| Division (`DIV`) | `/` | Exactly 2 | `OUT = IN1 / IN2` | Quotients. Division by zero (`IN2 = 0`) prevents CPU halt and flags a runtime fault. |
+| Modulo (`MOD`) | `%` | Exactly 2 | `OUT = IN1 mod IN2` | Remainder of integer division (e.g., circular queue indexing, step distribution). |
 
 ### 4.2 IEC 61131-3 Type Promotion Rules
 
@@ -90,12 +90,14 @@ The dialog divides engineering parameters into two dedicated operational panels:
 ### 6.1. Example 1: Multi-Sensor Total Feedwater Flow Summation & Over-Capacity Trip (`ADD`)
 
 **Objective:**
-A boiler feedwater header receives flow from three supply lines measured by analog flow transmitters (`AI0`, `AI1`, and `AI2` in $\text{m}^3/\text{h}$, calibrated to `REAL` in virtual registers `VREG0_Line1Flow`, `VREG1_Line2Flow`, and `VREG2_Line3Flow`).
+A boiler feedwater header receives flow from three supply lines measured by analog flow transmitters (`AI0`, `AI1`, and `AI2` in `m³/h`, calibrated to `REAL` in virtual registers `VREG0_Line1Flow`, `VREG1_Line2Flow`, and `VREG2_Line3Flow`).
 The `MATH` block evaluates a 3-pin summation to compute the total feedwater flow into `VREG10_TotalFlow`:
 
-$$\text{Total Feedwater Flow (VREG10)} = \text{VREG0} + \text{VREG1} + \text{VREG2}$$
+```text
+Total Feedwater Flow (VREG10) = VREG0 + VREG1 + VREG2
+```
 
-When total header flow exceeds the safe design threshold ($> 80.0\text{ m}^3/\text{h}$), the downstream `COMPARATOR` block energizes high-alarm annunciator `DO0_ALARM_HIGH`.
+When total header flow exceeds the safe design threshold (`> 80.0 m³/h`), the downstream `COMPARATOR` block energizes high-alarm annunciator `DO0_ALARM_HIGH`.
 
 #### Logic Graph Wiring Schematic:
 
@@ -199,29 +201,31 @@ When total header flow exceeds the safe design threshold ($> 80.0\text{ m}^3/\te
 | Arithmetic Operator | `ADD` (`+`) | Sums volumetric flow rates across all 3 supply branches. |
 | Data Type Mode | `Auto (ANY_NUM)` | Automatically promotes to `REAL` floating-point precision. |
 | Output Destination (OUT) | `VREG10_TotalFlow` | Virtual register recording total flow for SCADA logging and alarms. |
-| Operand Pin IN1 | `VREG0_Line1Flow` | Instantaneous line 1 flow reading ($25.5\text{ m}^3/\text{h}$). |
-| Operand Pin IN2 | `VREG1_Line2Flow` | Instantaneous line 2 flow reading ($30.2\text{ m}^3/\text{h}$). |
-| Operand Pin IN3 | `VREG2_Line3Flow` | Instantaneous line 3 flow reading ($14.3\text{ m}^3/\text{h}$). |
+| Operand Pin IN1 | `VREG0_Line1Flow` | Instantaneous line 1 flow reading (`25.5 m³/h`). |
+| Operand Pin IN2 | `VREG1_Line2Flow` | Instantaneous line 2 flow reading (`30.2 m³/h`). |
+| Operand Pin IN3 | `VREG2_Line3Flow` | Instantaneous line 3 flow reading (`14.3 m³/h`). |
 
 #### Industrial Commissioning & Truth Matrix:
 
 | Operational State | Line 1 (`VREG0`) | Line 2 (`VREG1`) | Line 3 (`VREG2`) | Total ALU (`VREG10`) | Relational Trip (`> 80.0`) | Alarm Horn (`DO0`) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Nominal Production | $25.5\text{ m}^3/\text{h}$ | $30.2\text{ m}^3/\text{h}$ | $14.3\text{ m}^3/\text{h}$ | $70.0\text{ m}^3/\text{h}$ | `FALSE` (Within safe bounds) | `0` (Alarm OFF) |
-| Single Line Maintenance | $0.0\text{ m}^3/\text{h}$ | $35.0\text{ m}^3/\text{h}$ | $20.0\text{ m}^3/\text{h}$ | $55.0\text{ m}^3/\text{h}$ | `FALSE` (Within safe bounds) | `0` (Alarm OFF) |
-| Peak Surge Exceeded | $32.0\text{ m}^3/\text{h}$ | $38.5\text{ m}^3/\text{h}$ | $15.5\text{ m}^3/\text{h}$ | $86.0\text{ m}^3/\text{h}$ | `TRUE` (Over-Capacity Trip) | `1` (Alarm Energized) |
+| Nominal Production | `25.5 m³/h` | `30.2 m³/h` | `14.3 m³/h` | `70.0 m³/h` | `FALSE` (Within safe bounds) | `0` (Alarm OFF) |
+| Single Line Maintenance | `0.0 m³/h` | `35.0 m³/h` | `20.0 m³/h` | `55.0 m³/h` | `FALSE` (Within safe bounds) | `0` (Alarm OFF) |
+| Peak Surge Exceeded | `32.0 m³/h` | `38.5 m³/h` | `15.5 m³/h` | `86.0 m³/h` | `TRUE` (Over-Capacity Trip) | `1` (Alarm Energized) |
 
 ---
 
 ### 6.2. Example 2: Automatic Silo Bagging Tare Deduction & Cutoff (`SUB`)
 
 **Objective:**
-An automated bulk bagging station reads gross hopper weight via an analog loadcell on `AI0` ($0 \dots 100\text{ kg}$). When an empty packaging bag is clamped into position, the tare weight is captured into `VREG1_TareWeight` ($2.5\text{ kg}$).
+An automated bulk bagging station reads gross hopper weight via an analog loadcell on `AI0` (`0 .. 100 kg`). When an empty packaging bag is clamped into position, the tare weight is captured into `VREG1_TareWeight` (`2.5 kg`).
 The `MATH` block performs algebraic subtraction to derive the net material weight:
 
-$$\text{Net Weight (VREG2\_NetWeight)} = \text{AI0\_GrossWeight} - \text{VREG1\_TareWeight}$$
+```text
+Net Weight (VREG2_NetWeight) = AI0_GrossWeight - VREG1_TareWeight
+```
 
-When net material weight reaches target capacity ($50.0\text{ kg}$), the downstream `COMPARATOR` de-energizes feed valve `DO1_VALVE_CLOSE`.
+When net material weight reaches target capacity (`50.0 kg`), the downstream `COMPARATOR` de-energizes feed valve `DO1_VALVE_CLOSE`.
 
 #### Logic Graph Wiring Schematic:
 

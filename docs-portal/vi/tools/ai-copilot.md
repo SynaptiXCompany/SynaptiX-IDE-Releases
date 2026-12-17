@@ -138,13 +138,13 @@ Khác biệt hoàn toàn với các công cụ hỏi đáp AI rời rạc trên 
 
 ### 2.1 Trí tuệ Ngoại vi Công nghiệp (`Peripheral Intelligence`)
 Khác với việc phỏng đoán thanh ghi thông thường, Copilot được tích hợp **Bộ Đăng ký Bản mẫu Ngoại vi (`PeripheralTemplateRegistry`)** chứa cơ sở tri thức phần cứng chuẩn công nghiệp:
-- **Đồng hồ Đo Điện năng Thông minh (Smart Energy Meters):** Tự động điền đúng địa chỉ thanh ghi Modbus RTU cho Điện áp pha ($V$), Dòng điện ($A$), Công suất hoạt động ($kW$), Hệ số công suất ($cos\phi$) và Điện năng tiêu thụ ($kWh$) từ các dòng Schneider, Selec, Acrel.
+- **Đồng hồ Đo Điện năng Thông minh (Smart Energy Meters):** Tự động điền đúng địa chỉ thanh ghi Modbus RTU cho Điện áp pha (`V`), Dòng điện (`A`), Công suất hoạt động (`kW`), Hệ số công suất (`cosφ`) và Điện năng tiêu thụ (`kWh`) từ các dòng Schneider, Selec, Acrel.
 - **Biến tần & Khởi động mềm (VFD / Inverters):** Cấu hình chuẩn thanh ghi Lệnh chạy/dừng (`Control Word`), Tần số đặt (`Frequency Reference`), Tần số phản hồi, Dòng điện động cơ và Mã lỗi từ các dòng Delta, INVT, Yaskawa, Danfoss.
 - **Cảm biến Môi trường & Khí tượng:** Bản mẫu trích xuất nhiệt độ RTD/PT100, độ ẩm, áp suất đường ống qua chuẩn Modbus hoặc bộ chuyển đổi tín hiệu tương tự `4..20 mA`.
 
 ### 2.2 5 Hình mẫu Kiến trúc Công nghiệp (5 Industrial Archetypes)
 Khi phân tích yêu cầu từ người dùng, Copilot tự động nhận diện và áp dụng cấu trúc phù hợp nhất:
-1. **Chu trình Tuần tự / Máy trạng thái (State Machine):** Tự động phân rã thành các bước kế tiếp (`Step 1` $\rightarrow$ `Step 2` $\rightarrow$ `Step N`) sử dụng cờ nhớ `VFLAG` hoặc thanh ghi trạng thái `VREG`.
+1. **Chu trình Tuần tự / Máy trạng thái (State Machine):** Tự động phân rã thành các bước kế tiếp (`Step 1` → `Step 2` → `Step N`) sử dụng cờ nhớ `VFLAG` hoặc thanh ghi trạng thái `VREG`.
 2. **Khóa Liên động & Cảnh báo An toàn (Safety Interlock & Alarm):** Ưu tiên các điều kiện dừng khẩn cấp E-Stop, áp suất tới hạn, quá nhiệt rơ-le và duy trì trạng thái ngắt an toàn Fail-Safe.
 3. **Điều tiết Tương tự & Tuyến tính (Analog Regulation):** Kết hợp khối đo lường `AI`, chuẩn hóa `SCALE`, khối tính toán `MATH` và khối so sánh ngưỡng có vùng trễ (Hysteresis) để chống dao động bật/tắt liên tục.
 4. **Thu thập & Đẩy Dữ liệu Biên (Edge Telemetry Ingestion):** Tối ưu hóa chu kỳ quét Modbus, gom nhóm thanh ghi liên tục và ánh xạ vào bản tin JSON MQTT gọn nhẹ tiết kiệm băng thông.

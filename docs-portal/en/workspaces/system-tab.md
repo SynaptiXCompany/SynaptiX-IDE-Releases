@@ -36,7 +36,7 @@ The main canvas of the **System Workspace** is engineered according to the ANSI/
 
 | Region | Width / Position | Core Components | Operational Role |
 | :--- | :--- | :--- | :--- |
-| **Column 1: Subsystems Nav** | `220px` &bull; Left | 6 peripheral subsystem selectors with readiness badges & **Save Configuration** | Enables instant switching between communication channels (`RS-485`, `Wi-Fi`, `MQTT`, `HTTP`, `TCP`, `Zigbee`). Automatically filters sections based on the hardware profile. |
+| **Column 1: Subsystems Nav** | `220px` &bull; Left | 7 peripheral subsystem selectors with readiness badges & **Save Configuration** | Enables instant switching between communication channels (`RS-485`, `Wi-Fi`, `MQTT`, `HTTP`, `TCP`, `Zigbee`, `Transfer (1-1)`). Automatically filters sections based on the hardware profile. |
 | **Column 2: Parameter Forms** | Flexible &bull; Center | Port settings, baud rates, polling register tables, IP addresses, and certificates | Provides structured, type-safe editors with built-in Bad-Data Defense, Master/Slave role toggles, and data scaling rules. |
 | **Column 3: Live Context Inspector** | `340px` &bull; Right | Live Hex frame inspector, terminal pinout diagrams, and bus load metrics | Displays real-time TX/RX communication packets, CRC error counters, monthly data volume estimations, and terminal resistor wiring guides. |
 
@@ -158,7 +158,7 @@ sequenceDiagram
 Modifying UART baud rates or transitioning between Static IP and DHCP temporarily interrupts the communication link. Only commit network parameter modifications during planned maintenance windows or when machines are in Safe Stop.
 :::
 
-- **Verify RS-485 Bus Termination (120 $\Omega$):** Ensure that the 120 $\Omega$ termination resistor switch is enabled ONLY at the two physical endpoints of the trunk line, and disabled on intermediate slave drops, preventing destructive signal reflections.
+- **Verify RS-485 Bus Termination (120 Ω):** Ensure that the 120 Ω termination resistor switch is enabled ONLY at the two physical endpoints of the trunk line, and disabled on intermediate slave drops, preventing destructive signal reflections.
 - **Always Upload First (`F6`):** When servicing an operational controller in an existing cabinet, always press `F6` (**Upload from Device**) to create an offline backup before altering configuration parameters.
 - **Enforce Mutual TLS on Public Networks:** For devices communicating over the Internet or cellular modems, always enforce port `8883` with verified CA certificates and private keys to protect industrial telemetry from snooping or spoofing.
 

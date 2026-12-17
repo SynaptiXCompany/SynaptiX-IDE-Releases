@@ -138,13 +138,13 @@ Unlike generic web chatbots that have no visibility into your hardware I/O layou
 
 ### 2.1 Industrial Peripheral Intelligence (`PeripheralTemplateRegistry`)
 Rather than hallucinating registers, Copilot accesses a built-in repository of verified industrial device templates via `PeripheralTemplateRegistry`:
-- **Smart Energy Meters:** Maps 3-phase Voltage ($V$), Current ($A$), Active Power ($kW$), Power Factor ($PF$), and Energy Accumulators ($kWh$) for Schneider, Selec, and Acrel meters.
+- **Smart Energy Meters:** Maps 3-phase Voltage (`V`), Current (`A`), Active Power (`kW`), Power Factor (`PF`), and Energy Accumulators (`kWh`) for Schneider, Selec, and Acrel meters.
 - **Variable Frequency Drives (VFD):** Wires standardized Control Words, Frequency References, Output Currents, and Fault Feedback registers for Delta, INVT, Yaskawa, and Danfoss inverters.
 - **Transmitters & Environmental Sensors:** Pre-engineered templates for RTD/PT100 temperature probes, relative humidity, pressure transducers, and standard `4..20 mA` / `0..10 V` analog conversions.
 
 ### 2.2 5 Industrial Architecture Archetypes
 Copilot automatically structures user requirements into industry-proven design patterns:
-1. **State Machine / Sequence:** Sequences multi-step processes (`Step 1` $\rightarrow$ `Step 2` $\rightarrow$ `Step N`) with step-transition flags (`VFLAG`) and status registers (`VREG`).
+1. **State Machine / Sequence:** Sequences multi-step processes (`Step 1` → `Step 2` → `Step N`) with step-transition flags (`VFLAG`) and status registers (`VREG`).
 2. **Safety Interlock & Alarm:** Enforces fail-safe E-Stop circuits, high-limit overrides, thermal overloads, and alarms with latching mechanisms.
 3. **Analog Regulation:** Pairs analog inputs (`AI`), linear scalers (`SCALE`), arithmetic operations (`MATH`), and dual-threshold comparators with hysteresis to prevent relay chattering.
 4. **Edge Telemetry Ingestion:** Optimizes Modbus polling intervals and groups contiguous registers into compact JSON payloads for bandwidth-efficient MQTT transmission.

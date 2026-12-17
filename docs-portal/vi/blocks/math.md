@@ -12,9 +12,9 @@
 Khối `MATH` (**Đơn vị Tính toán Số học — ALU**) thực hiện các phép toán đại số trên các toán hạng kiểu số (`INT32` và số thực `REAL` / `Float32`), sau đó ghi kết quả tính toán vào thanh ghi kết quả chỉ định (`OUT`).
 
 - **Toán tử Số học Chuẩn IEC 61131-3:** Hỗ trợ đầy đủ các phép toán công nghiệp cơ bản: Phép Cộng (`ADD`), Phép Trừ (`SUB`), Phép Nhân (`MUL`), Phép Chia (`DIV`) và Lấy phần dư (`MOD`).
-- **Mở rộng Chuỗi Toán hạng ($2 \dots 8$ Chân):** Khác với các khối toán học PLC truyền thống thường bị giới hạn ở 2 chân, khối `MATH` cho phép ghép nối mở rộng từ 2 đến 8 toán hạng đối với phép Cộng, Trừ và Nhân (tính tuần tự từ trái sang phải: $A - B - C - \dots$). Riêng phép Chia và Modulo luôn khóa chặt đúng 2 toán hạng để đảm bảo an toàn vận hành.
+- **Mở rộng Chuỗi Toán hạng (`2 .. 8` Chân):** Khác với các khối toán học PLC truyền thống thường bị giới hạn ở 2 chân, khối `MATH` cho phép ghép nối mở rộng từ 2 đến 8 toán hạng đối với phép Cộng, Trừ và Nhân (tính tuần tự từ trái sang phải: `A - B - C - ...`). Riêng phép Chia và Modulo luôn khóa chặt đúng 2 toán hạng để đảm bảo an toàn vận hành.
 - **Tự động Suy diễn & Nâng kiểu Dữ liệu (`Auto`):** Khi ở chế độ `Tự động (Auto)`, khối tự động nâng kiểu tính toán lên số thực dấu phẩy động IEEE-754 `REAL` nếu có ít nhất một toán hạng mang kiểu số thực; ngược lại, khối thực hiện tính toán trên số nguyên có dấu 32-bit (`INT32`).
-- **Bảo vệ Chống Chia cho 0 (Fault Protection):** Nếu số chia bằng 0 ($x / 0$), khối tự động chặn lỗi tràn runtime, giữ nguyên giá trị chu kỳ trước của ngõ ra và bật cờ cảnh báo lỗi chẩn đoán.
+- **Bảo vệ Chống Chia cho 0 (Fault Protection):** Nếu số chia bằng 0 (`x / 0`), khối tự động chặn lỗi tràn runtime, giữ nguyên giá trị chu kỳ trước của ngõ ra và bật cờ cảnh báo lỗi chẩn đoán.
 - **Bàn Thử nghiệm Chẩn đoán Thời gian thực (Live Simulation):** Hộp thoại cấu hình tích hợp sẵn bộ kiểm thử ALU cho phép kỹ sư nhập thử giá trị và kiểm tra công thức trước khi nạp xuống thiết bị.
 
 ---
@@ -37,7 +37,7 @@ Khối `MATH` thực hiện tính toán ở mỗi chu kỳ quét máy hoặc khi
 | Toán tử số học (Operator) | `ADD`, `SUB`, `MUL`, `DIV`, `MOD` | `ADD` (`+`) | Chọn phép tính số học được khối thực thi. |
 | Chế độ kiểu dữ liệu | `Auto`, `INT32`, `REAL` | `Auto` | Lựa chọn kiểu dữ liệu tính toán. Khi ở chế độ `Auto`, tự động chuyển sang `REAL` nếu có toán hạng số thực. |
 | Tag ngõ ra kết quả (OUT) | `TagModel?` (`VREG`) | `VREG0` | Thanh ghi ảo nhận kết quả tính toán cuối cùng. |
-| Danh sách toán hạng (Operands) | $2 \dots 8$ Chân | 2 Chân (`IN1`, `IN2`) | Danh sách toán hạng ngõ vào. Mỗi chân có thể chọn chế độ Biến Tag hoặc Hằng số độc lập. |
+| Danh sách toán hạng (Operands) | `2 .. 8` Chân | 2 Chân (`IN1`, `IN2`) | Danh sách toán hạng ngõ vào. Mỗi chân có thể chọn chế độ Biến Tag hoặc Hằng số độc lập. |
 
 ---
 
@@ -47,11 +47,11 @@ Khối `MATH` thực hiện tính toán ở mỗi chu kỳ quét máy hoặc khi
 
 | Toán tử | Ký hiệu | Số chân cho phép | Công thức Đại số (Từ trái sang phải) | Ý nghĩa Ứng dụng Công nghiệp |
 | :--- | :---: | :---: | :--- | :--- |
-| Cộng (`ADD`) | `+` | $2 \dots 8$ | $OUT = IN_1 + IN_2 + \dots + IN_n$ | Tính tổng lưu lượng, tổng năng lượng, hoặc bù trừ điểm 0/offset. |
-| Trừ (`SUB`) | `-` | $2 \dots 8$ | $OUT = IN_1 - IN_2 - \dots - IN_n$ | Tính chênh lệch áp suất ($\Delta P$), trừ bì mẻ cân (Gross - Tare). |
-| Nhân (`MUL`) | `*` | $2 \dots 8$ | $OUT = IN_1 \times IN_2 \times \dots \times IN_n$ | Tính công suất tức thời ($P = U \times I$), tính khối lượng từ thể tích và tỷ trọng. |
-| Chia (`DIV`) | `/` | Đúng 2 chân | $OUT = IN_1 / IN_2$ | Tính tỷ lệ phần trăm, tính trung bình. Tự động bảo vệ chống chia cho 0. |
-| Lấy dư (`MOD`) | `%` | Đúng 2 chân | $OUT = IN_1 \pmod{IN_2}$ | Chia lấy phần dư cho thuật toán chia ca, quay vòng bộ nhớ buffer tuần hoàn. |
+| Cộng (`ADD`) | `+` | `2 .. 8` | `OUT = IN1 + IN2 + ... + INn` | Tính tổng lưu lượng, tổng năng lượng, hoặc bù trừ điểm 0/offset. |
+| Trừ (`SUB`) | `-` | `2 .. 8` | `OUT = IN1 - IN2 - ... - INn` | Tính chênh lệch áp suất (`ΔP`), trừ bì mẻ cân (Gross - Tare). |
+| Nhân (`MUL`) | `*` | `2 .. 8` | `OUT = IN1 × IN2 × ... × INn` | Tính công suất tức thời (`P = U × I`), tính khối lượng từ thể tích và tỷ trọng. |
+| Chia (`DIV`) | `/` | Đúng 2 chân | `OUT = IN1 / IN2` | Tính tỷ lệ phần trăm, tính trung bình. Tự động bảo vệ chống chia cho 0. |
+| Lấy dư (`MOD`) | `%` | Đúng 2 chân | `OUT = IN1 mod IN2` | Chia lấy phần dư cho thuật toán chia ca, quay vòng bộ nhớ buffer tuần hoàn. |
 
 ### 4.2 Quy tắc Nâng kiểu Tự động (Type Promotion)
 
@@ -90,12 +90,14 @@ Hộp thoại được thiết kế phân chia 2 khu vực chức năng độc l
 ### 6.1. Ví dụ 1: Tính Tổng Lưu Lượng Nước Cấp Lò Hơi 3 Tuyến Ống & Cắt Báo Động Quá Tải (`ADD`)
 
 **Mục tiêu bài toán:**
-Một trạm lò hơi công nghiệp thu gom nước cấp từ 3 đường ống phụ, được đo bởi 3 cảm biến lưu lượng tức thời (`AI0`, `AI1`, `AI2`, đơn vị $\text{m}^3/\text{h}$, đã hiệu chuẩn về dạng số thực `REAL` tại các thanh ghi ảo `VREG0`, `VREG1`, `VREG2`).
+Một trạm lò hơi công nghiệp thu gom nước cấp từ 3 đường ống phụ, được đo bởi 3 cảm biến lưu lượng tức thời (`AI0`, `AI1`, `AI2`, đơn vị `m³/h`, đã hiệu chuẩn về dạng số thực `REAL` tại các thanh ghi ảo `VREG0`, `VREG1`, `VREG2`).
 Khối `MATH` thực hiện phép cộng đại số 3 toán hạng để tính tổng lưu lượng cấp vào bộ góp và lưu kết quả vào `VREG10_TotalFlow`:
 
-$$\text{Tổng Lưu Lượng (VREG10)} = \text{VREG0} + \text{VREG1} + \text{VREG2}$$
+```text
+Tổng Lưu Lượng (VREG10) = VREG0 + VREG1 + VREG2
+```
 
-Khi tổng lưu lượng vượt quá giới hạn thiết kế an toàn của bộ góp hơi ($> 80.0\text{ m}^3/\text{h}$), khối `COMPARATOR` sẽ kích hoạt rơ-le còi đèn báo động quá tải `DO0_ALARM_HIGH`.
+Khi tổng lưu lượng vượt quá giới hạn thiết kế an toàn của bộ góp hơi (`> 80.0 m³/h`), khối `COMPARATOR` sẽ kích hoạt rơ-le còi đèn báo động quá tải `DO0_ALARM_HIGH`.
 
 #### Sơ đồ Mạch Logic Khối hàm trên Canvas:
 
@@ -199,29 +201,31 @@ Khi tổng lưu lượng vượt quá giới hạn thiết kế an toàn của b
 | Toán tử số học (Operator) | `ADD` (`+`) | Cộng dồn lưu lượng đồng thời từ cả 3 tuyến ống. |
 | Chế độ kiểu (Data Type Mode) | `Auto (ANY_NUM)` | Tự động nâng kiểu lên `REAL` vì các toán hạng mang kiểu số thực. |
 | Tag ngõ ra kết quả (OUT) | `VREG10_TotalFlow` | Thanh ghi lưu tổng lưu lượng để hiển thị SCADA và so sánh ngưỡng. |
-| Chân toán hạng IN1 | `VREG0_Line1Flow` | Tín hiệu lưu lượng tức thời Tuyến 1 ($25.5\text{ m}^3/\text{h}$). |
-| Chân toán hạng IN2 | `VREG1_Line2Flow` | Tín hiệu lưu lượng tức thời Tuyến 2 ($30.2\text{ m}^3/\text{h}$). |
-| Chân toán hạng IN3 | `VREG2_Line3Flow` | Tín hiệu lưu lượng tức thời Tuyến 3 ($14.3\text{ m}^3/\text{h}$). |
+| Chân toán hạng IN1 | `VREG0_Line1Flow` | Tín hiệu lưu lượng tức thời Tuyến 1 (`25.5 m³/h`). |
+| Chân toán hạng IN2 | `VREG1_Line2Flow` | Tín hiệu lưu lượng tức thời Tuyến 2 (`30.2 m³/h`). |
+| Chân toán hạng IN3 | `VREG2_Line3Flow` | Tín hiệu lưu lượng tức thời Tuyến 3 (`14.3 m³/h`). |
 
 #### Bảng Ma trận Kiểm thử & Nghiệm thu Thực tế:
 
 | Kịch bản Vận hành | Line 1 (`VREG0`) | Line 2 (`VREG1`) | Line 3 (`VREG2`) | Tổng ALU (`VREG10`) | Trạng thái So sánh (`> 80.0`) | Ngõ ra Còi Báo (`DO0`) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Vận hành Bình thường | $25.5\text{ m}^3/\text{h}$ | $30.2\text{ m}^3/\text{h}$ | $14.3\text{ m}^3/\text{h}$ | $70.0\text{ m}^3/\text{h}$ | `FALSE` (Chưa vượt ngưỡng) | `0` (Tắt còi báo) |
-| Một tuyến bảo trì | $0.0\text{ m}^3/\text{h}$ | $35.0\text{ m}^3/\text{h}$ | $20.0\text{ m}^3/\text{h}$ | $55.0\text{ m}^3/\text{h}$ | `FALSE` (Chưa vượt ngưỡng) | `0` (Tắt còi báo) |
-| Đỉnh tải vượt ngưỡng | $32.0\text{ m}^3/\text{h}$ | $38.5\text{ m}^3/\text{h}$ | $15.5\text{ m}^3/\text{h}$ | $86.0\text{ m}^3/\text{h}$ | `TRUE` (Vượt ngưỡng 80.0) | `1` (Bật còi báo động) |
+| Vận hành Bình thường | `25.5 m³/h` | `30.2 m³/h` | `14.3 m³/h` | `70.0 m³/h` | `FALSE` (Chưa vượt ngưỡng) | `0` (Tắt còi báo) |
+| Một tuyến bảo trì | `0.0 m³/h` | `35.0 m³/h` | `20.0 m³/h` | `55.0 m³/h` | `FALSE` (Chưa vượt ngưỡng) | `0` (Tắt còi báo) |
+| Đỉnh tải vượt ngưỡng | `32.0 m³/h` | `38.5 m³/h` | `15.5 m³/h` | `86.0 m³/h` | `TRUE` (Vượt ngưỡng 80.0) | `1` (Bật còi báo động) |
 
 ---
 
 ### 6.2. Ví dụ 2: Trừ Bì Cân Phễu Đóng Bao & Tự Động Ngắt Nạp Định Lượng (`SUB`)
 
 **Mục tiêu bài toán:**
-Hệ thống cân đóng bao tự động sử dụng đầu cân loadcell analog đọc tổng khối lượng phễu chứa qua kênh `AI0` ($0 \dots 100\text{ kg}$). Khi bao rỗng được đưa vào kẹp, hệ thống chốt giá trị bì lưu vào `VREG1_TareWeight` ($2.5\text{ kg}$).
+Hệ thống cân đóng bao tự động sử dụng đầu cân loadcell analog đọc tổng khối lượng phễu chứa qua kênh `AI0` (`0 .. 100 kg`). Khi bao rỗng được đưa vào kẹp, hệ thống chốt giá trị bì lưu vào `VREG1_TareWeight` (`2.5 kg`).
 Khối `MATH` thực hiện phép trừ đại số để suy ra khối lượng tịnh thực tế:
 
-$$\text{Khối lượng Tịnh (VREG2\_NetWeight)} = \text{AI0\_GrossWeight} - \text{VREG1\_TareWeight}$$
+```text
+Khối lượng Tịnh (VREG2_NetWeight) = AI0_GrossWeight - VREG1_TareWeight
+```
 
-Khi khối lượng tịnh đạt đủ định lượng bao chuẩn ($50.0\text{ kg}$), khối `COMPARATOR` đóng van cấp liệu nạp bao `DO1_VALVE_CLOSE`.
+Khi khối lượng tịnh đạt đủ định lượng bao chuẩn (`50.0 kg`), khối `COMPARATOR` đóng van cấp liệu nạp bao `DO1_VALVE_CLOSE`.
 
 #### Sơ đồ Mạch Logic Khối hàm trên Canvas:
 
