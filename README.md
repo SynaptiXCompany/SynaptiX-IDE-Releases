@@ -23,12 +23,13 @@ Comprehensive technical reference manual, function block datasheets, workspace g
 
 ## 📥 Downloads & Installation
 
-SynaptiX IDE is distributed in two official editions: **Desktop Setup Installer (Recommended)** and **Standalone Portable Executable**:
+SynaptiX IDE is distributed in three official Windows x64 packages: **Desktop Setup Installer (Recommended)**, **Standalone Portable Executable**, and **ZIP Archive**:
 
 | Edition | Architecture | Download File | Notes |
 | :---: | :---: | :---: | :--- |
-| **v2.15.11 (Installer)** | Windows x64 (.exe) | [**Download `SynaptiX_IDE_Setup_v2.15.11.exe`**](https://github.com/SynaptiXCompany/SynaptiX-IDE-Releases/releases/latest/download/SynaptiX_IDE_Setup_v2.15.11.exe) | **Recommended** — Full installer wizard with desktop & start menu shortcuts, `.synx` file association, and bundled MCU Emulator |
-| **v2.15.11 (Portable)** | Windows x64 (.exe) | [**Download `SimplePLC.Studio.exe`**](https://github.com/SynaptiXCompany/SynaptiX-IDE-Releases/releases/latest/download/SimplePLC.Studio.exe) | Portable single-file standalone executable for Windows 10/11 |
+| **v2.15.37 (Installer)** | Windows x64 (.exe) | [**Download `SynaptiX_IDE_Setup_v2.15.37.exe`**](https://github.com/SynaptiXCompany/SynaptiX-IDE-Releases/releases/latest/download/SynaptiX_IDE_Setup_v2.15.37.exe) | **Recommended** — Full installer wizard with desktop & start menu shortcuts, `.synx` file association, and bundled MCU Emulator |
+| **v2.15.37 (Portable)** | Windows x64 (.exe) | [**Download `SimplePLC.Studio.exe`**](https://github.com/SynaptiXCompany/SynaptiX-IDE-Releases/releases/latest/download/SimplePLC.Studio.exe) | Portable single-file standalone executable for Windows 10/11 |
+| **v2.15.37 (Archive)** | Windows x64 (.zip) | [**Download `SynaptiX-IDE-v2.15.37-win-x64.zip`**](https://github.com/SynaptiXCompany/SynaptiX-IDE-Releases/releases/latest/download/SynaptiX-IDE-v2.15.37-win-x64.zip) | Compressed portable distribution package + `SHA256SUMS.txt` |
 
 | **All Releases** | GitHub Releases | [**Browse Release History**](https://github.com/SynaptiXCompany/SynaptiX-IDE-Releases/releases) | Full changelog, release notes, and assets |
 
@@ -37,8 +38,8 @@ SynaptiX IDE is distributed in two official editions: **Desktop Setup Installer 
   - 🌐 [**English Technical Reference Portal**](https://SynaptiXCompany.github.io/SynaptiX-IDE-Releases/) — Full API reference, block library, and system configuration guides.
   - 🇻🇳 [**Cổng Tài liệu & Tra cứu Kỹ thuật Tiếng Việt**](https://SynaptiXCompany.github.io/SynaptiX-IDE-Releases/vi/) — Tra cứu trực tuyến toàn diện bằng tiếng Việt.
 - **Printable Industrial PDF Manuals (Tiêu chuẩn ANSI/ISA-101):**
-  - 🇬🇧 [**`SynaptiX_User_Manual_EN.pdf`**](https://SynaptiXCompany.github.io/SynaptiX-IDE-Releases/downloads/SynaptiX_User_Manual_EN.pdf) — Complete 128-page English Industrial User Manual.
-  - 🇻🇳 [**`SynaptiX_User_Manual_VI.pdf`**](https://SynaptiXCompany.github.io/SynaptiX-IDE-Releases/downloads/SynaptiX_User_Manual_VI.pdf) — Sổ tay Hướng dẫn Sử dụng Kỹ thuật Tiếng Việt 130 trang hoàn chỉnh.
+  - 🇬🇧 [**`SynaptiX_User_Manual_EN.pdf`**](https://SynaptiXCompany.github.io/SynaptiX-IDE-Releases/downloads/SynaptiX_User_Manual_EN.pdf) — Complete English Industrial User Manual.
+  - 🇻🇳 [**`SynaptiX_User_Manual_VI.pdf`**](https://SynaptiXCompany.github.io/SynaptiX-IDE-Releases/downloads/SynaptiX_User_Manual_VI.pdf) — Sổ tay Hướng dẫn Sử dụng Kỹ thuật Tiếng Việt hoàn chỉnh.
 
 ### System Requirements:
 - **Operating System:** Windows 10 or Windows 11 (64-bit).
@@ -50,16 +51,21 @@ SynaptiX IDE is distributed in two official editions: **Desktop Setup Installer 
 ## 1. Key Capabilities & Features
 
 ### 🖥️ SynaptiX IDE (Desktop Client / .NET 8 WPF)
-- **Visual Node-Graph Programming:** Design industrial control logic across a 4-stage pipeline (`Input Tag` ➔ `Trigger` ➔ `Guard` ➔ `Action`). Features orthogonal 90° right-angled step wiring (`StepConnection`) and perfectly straight horizontal ladder rungs for aligned nodes.
+- **Visual Node-Graph Programming:** Design industrial control logic across a 4-stage pipeline (`Input Tag` ➔ `Trigger` ➔ `Guard` ➔ `Action`). Features orthogonal 90° right-angled step wiring (`StepConnection`), flow groups, and real-time pin compatibility validation (`PinConnectionValidator`).
+- **AI Copilot & Blueprints:** Built-in AI assistant with offline Knowledge/Recipe RAG, context-aware blueprint generation, self-healing compilation loop, and 10+ 1-Click Industrial Automation Blueprints.
 - **Live Rule Compiler (Real-Time AST):** Continuously analyzes the graph topology and generates valid 32-byte binary records in memory in real time without requiring manual compile passes.
-- **Unified 128-Tag Architecture:** Configure and monitor 8x 24VDC Optocoupled Digital Inputs (DI), 8x 24VDC Relay Outputs (DO), 4x 12-bit Analog Inputs (AI: 4–20mA / 0–10V), 16x Virtual Bit Flags (VFLAG), 16x RAM Registers (VREG), and 16x Non-Volatile Retain Registers (VREG_RETAIN).
+- **Unified 128-Tag Architecture & Dynamic V4 Layout:** Configure and monitor Digital Inputs (DI), Relay Outputs (DO), Analog Inputs (AI), Virtual Bit Flags (VFLAG), RAM Registers (VREG), and Non-Volatile Retain Registers (VREG_RETAIN) with automatic V3/V4 hardware layout discovery.
 - **Dual-View Rule Table:** Inspect human-readable engineering narratives (*"When DI0 rising edge AND DI1 = 1 THEN Set DO0"*) side-by-side with compiled 32-byte raw hexadecimal machine code.
-- **10 Industrial Automation Blueprints:** 1-Click instant generation of real-world factory logic: Andon OEE Downtime Alarm, High-Speed Production Counter (Retain Flash), E-Stop Safety Circuit, Motor Thermal Overheat Guard, Safety Door Interlock, Pneumatic Pressure Monitor, Sump Pump Control, Periodic Lubrication Timer, 3-Color Tower Light, and Material Feeder Call.
 - **Two-Phase Staged Deployment:** Safe download mechanism utilizing a Staging Buffer, independent CRC-16 integrity verification, and atomic activation via an Atomic-Commit command (`0xA5A5`), meeting safety standard **SPLC-AF-003**.
 - **Integrated Real-Time Simulator:** Test and debug logic offline with virtual DI toggle switches, AI analog sliders, DO output status LEDs, and a real-time event trace log without physical hardware.
 - **Live Watch & Online Diagnostics:** Real-time variable inspection with quality badges (Good / Stale / Bad), live sparkline telemetry graphs, and instant tag override / force write.
 - **Built-in Auto-Updater:** Automatically checks for new versions on GitHub Releases, previews markdown changelogs, and performs zero-hassle hot-swap restart upon update.
-- **Industrial Design System:** High-contrast technical interface adhering to Siemens TIA Portal and Beckhoff TwinCAT ergonomics (Siemens Petrol `#006487`, IEC Green `#107C41`, sharp 2px technical border radii, zero drop-shadow clutter), with instant runtime language switching (English / Vietnamese).
+- **IIoT Outbound V3, MQTT & DTU Gateway Studio:**
+  - **MQTT PUB/SUB & TLS:** Native MQTT v3.1.1 & v5.0 client over TCP/MQTTS (`1883`/`8883`) with X.509 Certificate Staging, Last Will & Testament, Visual Field Builder, and Custom JSON Templates (`512B`).
+  - **HTTP Client / Webhook (`BlockKind = 1`):** 16 unified outbound slots with 87-char URL, dedicated `0x3900..0x3BFF` Custom Headers window, Visual Field Builder with live JSON preview, and Custom Templates.
+  - **TCP Client & DTU Transfer:** 4-slot `TCP_CLIENT` socket streaming, Modbus RTU Master/Slave bridging, and bidirectional DTU Transfer configuration.
+- **IEC 61131-3 Dedicated Function Blocks:** Hardware-timed TON/TOF/TP/CYCLE Timers, CTU/CTD Counters with non-volatile retain binding, Math blocks, and Linear Analog Signal Scalers ($y = k \cdot x + b$).
+- **Industrial Design System:** High-contrast ANSI/ISA-101 & Fluent 2 desktop interface (Siemens Petrol `#006487`, IEC Green `#107C41`, and instant bilingual English/Vietnamese localization).
 
 ### ⚡ Industrial Controller Rule Engine (Firmware)
 - **Deterministic 10ms Scan Cycle (100Hz Loop):** Predictable fixed-time execution: sample inputs ➔ evaluate 100-rule array ➔ update physical outputs with sub-millisecond overhead.
@@ -150,7 +156,7 @@ Every visual logic rung compiles into a fixed **32-byte binary struct** (`struct
 2. **Design Control Logic:**
    - Drag nodes from the left palette onto the canvas (`Input Tag` ➔ `Trigger` ➔ `Guard` ➔ `Action`).
    - Wire node pins together (wires snap to orthogonal 90° routes automatically).
-   - Or click the **Blueprints** tab and instantiate pre-built industrial circuits in 1 click.
+   - Or click the **Blueprints** tab / **AI Copilot** to instantiate pre-built industrial circuits in 1 click.
 3. **Simulate & Deploy:**
    - Switch to the **Simulator** tab to verify ladder logic against simulated I/O.
    - Click **Save & Compile** to validate the 32-byte binary rule table.
